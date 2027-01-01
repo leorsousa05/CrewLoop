@@ -26,7 +26,7 @@ npm install -g @archznn/crewloop-skills
 | `--skill <name>` | Install only this skill (repeatable) |
 | `--agent <agent>` | `kimi`, `claude`, `codex`, `agy`, `opencode`, `cursor` or `windsurf` |
 | `--symlink` | Link skill files instead of copying (for development) |
-| `--force` | Overwrite existing skills. With `claude`, move old role skills to `~/.claude/crewloop-backup-<time>/` |
+| `--force` | Overwrite existing skills. With `claude`, move old role skills to a `crewloop-backup-<time>` folder beside the skills folder, normally in `~/.claude/` |
 | `--dry-run` | Preview without writing |
 | `--verbose` | Show each skill and changed config file |
 

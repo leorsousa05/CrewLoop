@@ -1,13 +1,15 @@
 ---
 name: spec-070-review-agent-slice
 domain: 04-workflow
-status: active
+status: completed
 created: 2027-01-01
-completed: null
+completed: 2027-01-01
 supersedes: []
 ---
 
 # Review agent on Claude Code (first slice)
+
+> Later changes: spec-071 added the other roles and the orchestrator; spec-072 stopped installing role skills for Claude Code.
 
 ## Objective
 

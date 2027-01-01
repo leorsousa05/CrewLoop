@@ -1,9 +1,9 @@
 ---
 name: spec-072-claude-agents-only
 domain: 04-workflow
-status: active
+status: completed
 created: 2027-01-01
-completed: null
+completed: 2027-01-01
 supersedes: []
 ---
 

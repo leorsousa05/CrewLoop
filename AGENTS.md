@@ -4,13 +4,14 @@ Guide for AI agents working in this repository.
 
 ## What this is
 
-**CrewLoop** is a set of seven role-based AI skills (plan, design, code, review, ship, docs, code-review) plus a small CLI that installs them. The skills are the product. There is no server or runtime application.
+**CrewLoop** is a set of seven role-based AI skills (plan, design, code, review, ship, docs, code-review) plus a small CLI that installs them. On Claude Code the CLI renders them into agents run by an orchestrator skill. The skills are the product. There is no server or runtime application.
 
 ## Layout
 
 | Path | Contents |
 |------|----------|
 | `skills/crewloop-<slug>/` | One skill: `SKILL.md` and its own `references/` |
+| `skills/_orchestrator/` | The `crewloop` skill that dispatches the agents on Claude Code |
 | `skills/_shared/` | References and templates shared by all skills; installed as `_crewloop/` inside each skill |
 | `cli/` | `crewloop` command: `src/`, `src/tests/`, `bin/` |
 | `specs/` | Feature specs, RFCs, ADRs, project memory. Start with `specs/memory/project-state.md` |
@@ -43,6 +44,7 @@ Full rules: `skills/_shared/references/workflow.md` and `skills/_shared/referenc
 
 - Keep the `name` and `description` frontmatter and the `## TRANSITION CONTRACT` block, which must match `skills/_shared/references/skill-contracts.yaml`.
 - Link shared files as `../_shared/...` from `SKILL.md`. The installer rewrites that prefix. A skill must not link outside its own folder or `_shared/`.
+- Text only for skill mode goes between `<!-- skill-only:start -->` and `<!-- skill-only:end -->`; agents are rendered without it. Each role's tools and extra rules are in `skills/_shared/agent-roles.json`.
 - New skills start from `skills/_shared/templates/skill-template.md`.
 
 ## Conventions
