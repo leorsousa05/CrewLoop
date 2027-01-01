@@ -62,7 +62,6 @@ skills/     The seven skills, plus _shared/ references and templates
 site/       Documentation site (Vite + React), deployed to GitHub Pages
 specs/      Feature specs, RFCs, ADRs and project memory
 scripts/    Skill validation, test runner and their tests
-assets/     Images for this README and the site
 ```
 
 ## Development

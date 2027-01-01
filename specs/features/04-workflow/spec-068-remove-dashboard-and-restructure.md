@@ -18,7 +18,7 @@ See [architecture overview](../../shared/architecture-overview.md). Requested by
 ## Requirements
 
 1. No dashboard code, CLI command, dependency or hook registration remains.
-2. Layout: `cli/`, `skills/` (with `_shared/`), `site/`, `specs/`, `scripts/`, `assets/`; one root package.
+2. Layout: `cli/`, `skills/` (with `_shared/`), `site/`, `specs/`, `scripts/`; one root package. Site images live in `site/public/assets/`, with no symlinks; spec templates live only in the Plan skill.
 3. Upgrading users lose the old hooks without losing their own configuration. Until they run `crewloop install`, a no-op `crewloop-shim` keeps the old hooks harmless (one release).
 4. Skills do not depend on removed tooling and do not link outside their installed folder.
 

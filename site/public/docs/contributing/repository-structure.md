@@ -6,7 +6,6 @@ skills/     Seven skills, plus _shared/ references and templates
 site/       This documentation site
 specs/      Feature specs, RFCs, ADRs, project memory
 scripts/    Skill validator, test runner, Python tests
-assets/     Images for the README and this site
 ```
 
 ## Development

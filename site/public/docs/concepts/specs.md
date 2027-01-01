@@ -8,7 +8,6 @@ specs/
 ├── changes/                                RFCs under discussion
 ├── memory/                                 project state, session logs, decisions
 ├── shared/                                 glossary, stack, ADRs
-├── templates/                              blank specs, RFCs, ADRs
 └── archive/                                rejected proposals
 ```
 

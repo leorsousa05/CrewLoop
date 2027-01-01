@@ -16,7 +16,6 @@ Guide for AI agents working in this repository.
 | `site/` | Documentation site (Vite + React + Tailwind), GitHub Pages |
 | `specs/` | Feature specs, RFCs, ADRs, project memory. Start with `specs/memory/project-state.md` |
 | `scripts/` | Skill validator, Node test runner, Python tests |
-| `assets/` | Images for the README and the site |
 
 There is one `package.json` for the CLI and the published package. `site/` has its own.
 
@@ -34,7 +33,7 @@ There is one `package.json` for the CLI and the published package. `site/` has i
 
 `crewloop:plan` → `crewloop:design` (if UI) → `crewloop:code` ⇄ `crewloop:review` → `crewloop:ship`
 
-- Every change gets a feature spec in `specs/features/<domain>/spec-NNN-name.md` before implementation. Low-risk fixes may use `specs/templates/micro-spec.md`.
+- Every change gets a feature spec in `specs/features/<domain>/spec-NNN-name.md` before implementation. Low-risk fixes may use `skills/crewloop-plan/references/templates/micro-spec.md`.
 - `crewloop:code` never does git operations and never reviews its own code.
 - Review runs in an isolated context when the host supports subagents; otherwise the report says `same-context (not isolated)`.
 - `crewloop:ship` is the only skill that commits, pushes and opens PRs, and the single owner of task-closing memory.

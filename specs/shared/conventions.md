@@ -4,7 +4,7 @@
 
 ## Spec conventions
 
-- Feature specs: single file per task in `specs/features/<domain>/spec-NN-name.md`, following `specs/templates/feature-spec.md`. One spec = one task.
+- Feature specs: single file per task in `specs/features/<domain>/spec-NN-name.md`, following `skills/crewloop-plan/references/templates/feature-spec.md`. One spec = one task.
 - RFCs: `specs/changes/rfc-NNN-name.md` for architecture changes; no implementation while in `changes/`.
 - ADRs: `specs/shared/adrs/adr-NNN-name.md` for accepted irreversible decisions.
 - Completed feature specs stay in `features/` (source of truth). Dead/rejected proposals go to `specs/archive/` with a reason in `specs/archive/README.md`.

@@ -9,4 +9,4 @@
 
 Numbers are never reused; the gaps are decisions about removed features (in git history at v0.23.1). The next ADR is 011.
 
-Template: `specs/templates/adr-template.md`. Approved RFCs from `specs/changes/` become ADRs here.
+Template: `skills/crewloop-plan/references/templates/adr-template.md`. Approved RFCs from `specs/changes/` become ADRs here.
