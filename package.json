@@ -10,7 +10,8 @@
   },
   "homepage": "https://leorsousa05.github.io/CrewLoop/",
   "bin": {
-    "crewloop": "cli/bin/crewloop.js"
+    "crewloop": "cli/bin/crewloop.js",
+    "crewloop-shim": "cli/bin/crewloop-shim.js"
   },
   "files": [
     "skills/",

@@ -19,7 +19,7 @@ See [architecture overview](../../shared/architecture-overview.md). Requested by
 
 1. No dashboard code, CLI command, dependency or hook registration remains.
 2. Layout: `cli/`, `skills/` (with `_shared/`), `site/`, `specs/`, `scripts/`, `assets/`; one root package.
-3. Upgrading users lose the old hooks without losing their own configuration.
+3. Upgrading users lose the old hooks without losing their own configuration. Until they run `crewloop install`, a no-op `crewloop-shim` keeps the old hooks harmless (one release).
 4. Skills do not depend on removed tooling and do not link outside their installed folder.
 
 ## Behavior / Flow
@@ -39,6 +39,9 @@ See [architecture overview](../../shared/architecture-overview.md). Requested by
 | Malformed config that mentions the shim | Error reported, file unchanged |
 | Hand-written OpenCode plugin | Left in place |
 | Dry run | Nothing written |
+| TOML header followed by a comment | Table kept |
+| `crewloop-shim` mentioned outside `hooks` or `crewloop` keys | Left unchanged |
+| Hand-copied `crewloop-dashboard.js` plugin | Removed, with a backup |
 
 ## Acceptance Criteria
 

@@ -74,6 +74,46 @@ describe('legacy hook removal', () => {
     }
   });
 
+  it('keeps tables whose header has a comment or a quoted bracket', () => {
+    const file = write('.kimi-code/config.toml', [
+      '[[hooks]] # added by crewloop',
+      'command = "crewloop-shim kimi"',
+      '[providers.mine] # keep',
+      'key = "value"',
+      '[[hooks]]',
+      'command = "crewloop-shim kimi"',
+      '[projects."/app/[id]#1"]',
+      'trusted = true',
+    ].join('\n'));
+
+    removeLegacyHooks({ homeDir: home });
+
+    assert.strictEqual(read(file), [
+      '[providers.mine] # keep',
+      'key = "value"',
+      '[projects."/app/[id]#1"]',
+      'trusted = true',
+    ].join('\n'));
+  });
+
+  it('leaves shim mentions outside the hook keys alone', () => {
+    const settings = {
+      permissions: { deny: ['Bash(crewloop-shim:*)'] },
+      env: { NOTE: 'crewloop-shim was removed' },
+    };
+    const file = write('.claude/settings.json', JSON.stringify({ ...settings, hooks: { Stop: [{ hooks: [shim] }] } }));
+
+    removeLegacyHooks({ homeDir: home });
+
+    assert.deepStrictEqual(JSON.parse(read(file)), settings);
+  });
+
+  it('deletes the hand-copied dashboard plugin example', () => {
+    const file = write('.config/opencode/plugins/crewloop-dashboard.js', "spawn('crewloop-shim', ['opencode']);\n");
+    removeLegacyHooks({ homeDir: home });
+    assert.ok(!fs.existsSync(file));
+  });
+
   it('deletes the generated OpenCode plugin but not a hand-written file', () => {
     const generated = write('.config/opencode/plugins/crewloop.js', '// CREWLOOP-PLUGIN v1\n');
     removeLegacyHooks({ homeDir: home });

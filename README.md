@@ -25,7 +25,7 @@ crewloop install --force                                       # overwrite insta
 Supported agents: `kimi` (default), `claude`, `codex`, `agy`, `opencode`, `cursor`, `windsurf`.
 
 > [!NOTE]
-> Upgrading from 0.23 or earlier: run `crewloop install`. Those versions added agent hooks for a dashboard that has since been removed. Installing removes the hooks and keeps a backup of each file it changes.
+> Upgrading from 0.23 or earlier: run `crewloop install --force` (add `--agent <id>` for each other agent you had installed). Those versions added agent hooks for a dashboard that has since been removed. Installing removes the hooks and keeps a backup of each file it changes.
 
 See [cli/README.md](cli/README.md) for every command.
 

@@ -10,6 +10,9 @@ import { listSupportedAgents, type LegacyHookFormat } from './agents';
 
 const SHIM = 'crewloop-shim';
 const PLUGIN_MARKER = '// CREWLOOP-PLUGIN';
+// The example plugin users copied by hand has no marker.
+const PLUGIN_SPAWN = `spawn('${SHIM}'`;
+const HOOK_KEYS = ['hooks', 'crewloop'];
 
 export interface LegacyHookResult {
   agent: string;
@@ -27,26 +30,24 @@ export interface RemoveLegacyHooksOptions {
 /** Returns the cleaned content, or null when the whole file should be deleted. */
 type Cleaner = (content: string) => string | null;
 
-function isTableHeader(line: string): boolean {
-  const trimmed = line.trim();
-  return trimmed.startsWith('[') && trimmed.endsWith(']');
-}
+// Quoted keys may hold brackets or `#`, e.g. [projects."/app/[id]"].
+const TABLE_HEADER = /^\s*(\[\[?(?:"(?:\\.|[^"\\])*"|'[^']*'|[^[\]"'#])+\]\]?)\s*(?:#.*)?$/;
 
 /** Drops `[[hooks]]` blocks (and the older `[hooks]` table) that run the shim. */
 const cleanToml: Cleaner = (content) => {
   const sections: string[][] = [[]];
   for (const line of content.split('\n')) {
-    if (isTableHeader(line)) sections.push([]);
+    if (TABLE_HEADER.test(line)) sections.push([]);
     sections[sections.length - 1].push(line);
   }
 
   const kept = sections.filter((lines) => {
-    const header = lines[0]?.trim();
+    const header = TABLE_HEADER.exec(lines[0] ?? '')?.[1];
     if (header !== '[[hooks]]' && header !== '[hooks]') return true;
     return !lines.some((line) => !line.trim().startsWith('#') && line.includes(SHIM));
   });
 
-  return kept.length === sections.length ? content : kept.map((lines) => lines.join('\n')).join('\n');
+  return kept.length === sections.length ? content : kept.flat().join('\n');
 };
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -89,13 +90,23 @@ function stripShim(value: unknown): unknown {
 const cleanJson: Cleaner = (content) => {
   if (!content.includes(SHIM)) return content;
   const raw: unknown = JSON.parse(content);
-  const stripped = stripShim(raw);
+  if (!isObject(raw)) return content;
+  // Only the keys those versions wrote to; a mention elsewhere is the user's.
+  const ours = Object.fromEntries(Object.entries(raw).filter(([key]) => HOOK_KEYS.includes(key)));
+  const cleaned = stripShim(ours) as Record<string, unknown>;
+  const stripped = Object.fromEntries(
+    Object.entries(raw).flatMap(([key, value]) => {
+      if (!HOOK_KEYS.includes(key)) return [[key, value]];
+      return key in cleaned ? [[key, cleaned[key]]] : [];
+    })
+  );
   return JSON.stringify(raw) === JSON.stringify(stripped)
     ? content
     : JSON.stringify(stripped, null, 2) + '\n';
 };
 
-const cleanPlugin: Cleaner = (content) => (content.startsWith(PLUGIN_MARKER) ? null : content);
+const cleanPlugin: Cleaner = (content) =>
+  content.startsWith(PLUGIN_MARKER) || content.includes(PLUGIN_SPAWN) ? null : content;
 
 const CLEANERS: Record<LegacyHookFormat, Cleaner> = {
   toml: cleanToml,
@@ -145,6 +156,11 @@ export function removeLegacyHooks(options: RemoveLegacyHooksOptions = {}): Legac
       ? [{ agent: agent.id, ...agent.legacyHooks, configPath: rebase(agent.legacyHooks.configPath) }]
       : []
   );
+  targets.push({
+    agent: 'opencode',
+    format: 'plugin',
+    configPath: path.join(homeDir, '.config', 'opencode', 'plugins', 'crewloop-dashboard.js'),
+  });
   // AGY builds older than 0.13 wrote here.
   targets.push({ agent: 'agy', format: 'json', configPath: path.join(homeDir, '.agy', 'config.json') });
 
