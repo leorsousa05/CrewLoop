@@ -72,10 +72,10 @@ The next skill receives the compact brief, the selected paths, and only the find
 
 ```text
 selected:
-  - servers/dashboard/src/state.ts [modified, task_match]
-  - servers/dashboard/src/state.test.ts [test]
-  - servers/dashboard/src/types.ts [import]
-  - specs/features/02-dashboard/spec-XYZ.md [mandatory, reference]
+  - cli/src/installer.ts [modified, task_match]
+  - cli/src/tests/installer.test.ts [test]
+  - cli/src/resolver.ts [import]
+  - specs/features/01-cli/spec-XYZ.md [mandatory, reference]
 excludedNoiseCount: 3
 deferredCount: 0
 exception: none

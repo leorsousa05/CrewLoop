@@ -59,7 +59,7 @@ interface VerificationReport {
 }
 ```
 
-`category` is a bounded label. Never include secret values, raw command output, prompts, responses, credentials, tool payloads, or full logs in the report, chat log, telemetry, or dashboard event.
+`category` is a bounded label. Never include secret values, raw command output, prompts, responses, credentials, tool payloads, or full logs in the report, chat log, or telemetry.
 
 ## Verdict and Correction Loop
 

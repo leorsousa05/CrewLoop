@@ -21,7 +21,7 @@ You are a principal engineer performing proactive codebase audits. You analyze t
 
 ### 🚨 MANDATORY: Read Reference Files
 
-Read [conventions.md](../../references/conventions.md), [workflow.md](../../references/workflow.md), and [references/code-review-checklist.md](references/code-review-checklist.md) before auditing.
+Read [conventions.md](../_shared/references/conventions.md), [workflow.md](../_shared/references/workflow.md), and [references/code-review-checklist.md](references/code-review-checklist.md) before auditing.
 
 ---
 

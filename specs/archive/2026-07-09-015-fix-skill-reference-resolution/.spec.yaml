@@ -1,7 +1,0 @@
-title: "Fix installed skill shared reference resolution"
-status: "completed"
-author: "engineer"
-created_at: "2026-07-09"
-affected_files:
-  - "packages/cli/src/installer.ts"
-  - "packages/cli/src/tests/installer.test.ts"

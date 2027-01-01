@@ -14,7 +14,7 @@ import yaml
 REQUIRED_FIELDS = {"name", "description"}
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
-CONTRACTS_PATH = ROOT / "references" / "skill-contracts.yaml"
+CONTRACTS_PATH = SKILLS_DIR / "_shared" / "references" / "skill-contracts.yaml"
 KEBAB_CASE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 NAMESPACED = re.compile(r"^crewloop:[a-z0-9]+(?:-[a-z0-9]+)*$")
 MARKDOWN_LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
@@ -135,7 +135,7 @@ def load_contracts(path: Path) -> dict[str, dict[str, Any]]:
         raise ValueError("Skill contracts must define a skills mapping")
 
     allowed_recommendations = {"always", "conditional", "never"}
-    allowed_strategies = {"invoker", "plan-after-brief"}
+    allowed_strategies = {"invoker"}
     for name, contract in skills.items():
         if not isinstance(name, str) or not isinstance(contract, dict):
             raise ValueError("Each skill contract must be a named mapping")
@@ -204,11 +204,6 @@ def load_contracts(path: Path) -> dict[str, dict[str, Any]]:
             raise ValueError(f"Contract {name} has an unknown direct target: {direct_target}")
         if contract["afk_target"] not in contract_names:
             raise ValueError(f"Contract {name} has an unknown AFK target: {contract['afk_target']}")
-        if contract.get("return_strategy") == "plan-after-brief":
-            if name != "crewloop:brainstorm":
-                raise ValueError(f"Contract {name} cannot use a plan-after-brief return strategy")
-            if "crewloop:plan" not in {route["target"] for route in (contract.get("menu") or {}).values()}:
-                raise ValueError(f"Contract {name} must provide a crewloop:plan route")
 
     return skills
 
@@ -221,8 +216,6 @@ def expected_contract_lines(contract: dict[str, Any]) -> list[str]:
         strategy = contract.get("return_strategy")
         if strategy == "invoker":
             lines.append("- **Invoker rule:** outside AFK, return to the actual invoking skill.")
-        elif strategy == "plan-after-brief":
-            lines.append("- **Return strategy:** after a completed brief, route to `crewloop:plan` outside AFK.")
 
     direct_target = contract.get("direct_target")
     menu = contract.get("menu")
@@ -345,7 +338,7 @@ def validate_repository(skills_dir: Path, contracts_path: Path) -> list[str]:
     if not skills_dir.exists():
         return [f"Skills directory not found: {skills_dir}"]
 
-    skill_names = {path.name for path in skills_dir.iterdir() if path.is_dir()}
+    skill_names = {path.name for path in skills_dir.iterdir() if path.is_dir() and not path.name.startswith("_")}
     contract_dirs = {expected_dir_name(name) for name in contracts}
     errors = [f"Expected {len(CANONICAL_SKILLS)} skill contracts, found {len(contracts)}"] if len(contracts) != len(CANONICAL_SKILLS) else []
 
@@ -372,7 +365,7 @@ def main() -> int:
         print(f"FAIL repository\n   - {error}")
         return 1
 
-    skill_dirs = sorted((path for path in SKILLS_DIR.iterdir() if path.is_dir()), key=lambda path: path.name)
+    skill_dirs = sorted((path for path in SKILLS_DIR.iterdir() if path.is_dir() and not path.name.startswith("_")), key=lambda path: path.name)
     inventory_errors = []
     if len(contracts) != len(CANONICAL_SKILLS):
         inventory_errors.append(f"Expected {len(CANONICAL_SKILLS)} skill contracts, found {len(contracts)}")

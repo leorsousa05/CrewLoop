@@ -147,16 +147,16 @@ class ValidateSkillsTest(unittest.TestCase):
 
     def test_repository_manifest_contains_all_current_skills(self) -> None:
         repository_root = Path(__file__).resolve().parents[2]
-        contracts = validate_skills.load_contracts(repository_root / "references" / "skill-contracts.yaml")
+        contracts = validate_skills.load_contracts(repository_root / "skills" / "_shared" / "references" / "skill-contracts.yaml")
         self.assertEqual(len(contracts), len(validate_skills.CANONICAL_SKILLS))
         self.assertEqual(
             {validate_skills.expected_dir_name(n) for n in contracts},
-            {path.name for path in (repository_root / "skills").iterdir() if path.is_dir()},
+            {path.name for path in (repository_root / "skills").iterdir() if path.is_dir() and path.name != "_shared"},
         )
         self.assertEqual(
             validate_skills.validate_repository(
                 repository_root / "skills",
-                repository_root / "references" / "skill-contracts.yaml",
+                repository_root / "skills" / "_shared" / "references" / "skill-contracts.yaml",
             ),
             [],
         )

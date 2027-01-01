@@ -17,10 +17,10 @@ Make `crewloop:review` run in a fresh subagent context that did not produce the 
 
 ## Context
 
-- Mandatory flow and Review responsibilities: [workflow.md](../../../references/workflow.md), [AGENTS.md](../../../AGENTS.md) rules 4–5.
+- Mandatory flow and Review responsibilities: [workflow.md](../../../skills/_shared/references/workflow.md), [AGENTS.md](../../../AGENTS.md) rules 4–5.
 - Review gate contract: [automatic-verification.md](../../../skills/crewloop-review/references/automatic-verification.md).
 - Prior art: the Guarana skill suite separates implementer and verifier into distinct subagent contexts (its ADR-003/ADR-020). CrewLoop must stay portable across Kimi Code, Claude, Codex, AGY, and OpenCode, so isolation is host-dependent with an explicit fallback.
-- Related: [spec-017](spec-017-token-optimization-phase-4-automatic-verification.md) (automatic verification gate).
+- Related: spec-017 (removed) (automatic verification gate).
 
 ## Requirements
 

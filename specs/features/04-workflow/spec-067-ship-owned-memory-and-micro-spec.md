@@ -17,7 +17,7 @@ Remove the duplicated memory bookkeeping (Plan and Ship both write a chat-log an
 
 ## Context
 
-- Memory and spec rules: [conventions.md](../../../references/conventions.md) §Spec Folder Structure (rules at lines 108-116), [workflow.md](../../../references/workflow.md) rules 11 and 13.
+- Memory and spec rules: [conventions.md](../../../skills/_shared/references/conventions.md) §Spec Folder Structure (rules at lines 108-116), [workflow.md](../../../skills/_shared/references/workflow.md) rules 11 and 13.
 - Current duplication: [crewloop-plan/SKILL.md](../../../skills/crewloop-plan/SKILL.md) step 9 and [crewloop-ship/SKILL.md](../../../skills/crewloop-ship/SKILL.md) step 5 both write chat-log + project-state; [crewloop-docs/SKILL.md](../../../skills/crewloop-docs/SKILL.md) step 5 writes a third chat-log for docs-only sessions.
 - Current contradiction: conventions.md:108 and AGENTS.md:201 require a spec for every task; crewloop-plan anti-pattern says "for non-trivial tasks"; Plan step 7 demands a full edge-case matrix that the lightweight spec (conventions.md:116) does not have.
 - The `crewloop validate-specs` validator ([spec-064](../01-cli/spec-064-cli-validate-specs.md)) requires only Objective, Acceptance Criteria (AC-NN), Done When, and an Edge Cases heading for active specs, so a micro-spec already validates; no CLI change is needed. It does not scan `specs/templates/`.

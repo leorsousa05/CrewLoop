@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+  Source of the README images in assets/images/.
+  Render from the repository root (Git Bash, needs Chrome or Edge and network for the fonts):
+
+  chrome --headless=new --default-background-color=00000000 --window-size=512,512 \
+    --screenshot="$(pwd -W)/assets/images/crewloop-logo.png" \
+    "file:///$(pwd -W)/assets/images/crewloop-logo.svg"
+
+  for n in hero:420 workflow:440; do
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --virtual-time-budget=8000 \
+      --window-size=1280,${n#*:} --screenshot="$(pwd -W)/assets/images/readme-${n%:*}.png" \
+      "file:///$(pwd -W)/scripts/readme-images.html#${n%:*}"
+  done
+-->
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: hsl(224, 30%, 7%); overflow: hidden; }
+  svg { display: none; }
+  svg:target { display: block; }
+  .d { font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+  .p { font-family: 'Plus Jakarta Sans', sans-serif; }
+  .m { font-family: 'JetBrains Mono', monospace; }
+  .hi { fill: hsl(210, 40%, 96%); }
+  .mid { fill: hsl(215, 16%, 70%); }
+  .lo { fill: hsl(215, 16%, 52%); }
+  .card { fill: hsl(222, 28%, 10%); stroke: hsl(222, 20%, 22%); }
+  .wire { fill: none; stroke: hsl(215, 16%, 45%); stroke-width: 2; }
+</style>
+
+<svg id="hero" width="1280" height="420" viewBox="0 0 1280 420">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="hsl(222, 20%, 20%)"/>
+    </pattern>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#2aacb4" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#2aacb4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brand" x1="0" x2="1">
+      <stop offset="0" stop-color="#3b7fc4"/>
+      <stop offset=".5" stop-color="#2aacb4"/>
+      <stop offset="1" stop-color="#46b383"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="420" fill="hsl(224, 30%, 7%)"/>
+  <rect width="1280" height="420" fill="url(#grid)"/>
+  <circle cx="1040" cy="210" r="300" fill="url(#glow)"/>
+
+  <text class="d hi" x="80" y="150" font-size="88" letter-spacing="-2">CrewLoop</text>
+  <rect x="82" y="174" width="120" height="5" rx="2.5" fill="url(#brand)"/>
+  <text class="p mid" x="80" y="232" font-size="28">Role-based AI skills that take every change</text>
+  <text class="p mid" x="80" y="272" font-size="28">from plan to pull request.</text>
+  <rect class="card" x="80" y="310" width="590" height="54" rx="8"/>
+  <text class="m" x="102" y="344" font-size="18" fill="#46b383">$</text>
+  <text class="m hi" x="126" y="344" font-size="18">npm install -g @archznn/crewloop-skills</text>
+
+  <image href="../assets/images/crewloop-logo.svg" x="890" y="60" width="300" height="300"/>
+</svg>
+
+<svg id="workflow" width="1280" height="440" viewBox="0 0 1280 440">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10z" fill="hsl(215, 16%, 55%)"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="440" fill="hsl(224, 30%, 7%)"/>
+
+  <!-- no UI: plan straight to code -->
+  <path class="wire" d="M150 130 V72 H634 V128" marker-end="url(#a)"/>
+  <text class="m lo" x="392" y="60" font-size="15" text-anchor="middle">no UI</text>
+  <path class="wire" d="M256 185 H296" marker-end="url(#a)"/>
+  <path class="wire" d="M498 185 H538" marker-end="url(#a)"/>
+  <path class="wire" d="M740 185 H780" marker-end="url(#a)"/>
+  <path class="wire" d="M982 185 H1022" marker-end="url(#a)"/>
+  <text class="m" x="1002" y="118" font-size="15" text-anchor="middle" fill="#46b383">pass</text>
+  <!-- fail: review back to code -->
+  <path class="wire" d="M876 240 V296 H634 V242" marker-end="url(#a)" stroke-dasharray="6 5"/>
+  <text class="m" x="755" y="320" font-size="15" text-anchor="middle" fill="hsl(38, 92%, 62%)">fail</text>
+
+  <g transform="translate(44 130)">
+    <rect class="card" width="212" height="110" rx="10"/><rect width="212" height="5" rx="2.5" fill="#3b7fc4"/>
+    <text class="d hi" x="20" y="50" font-size="30">plan</text>
+    <text class="p mid" x="20" y="82" font-size="16">specs and routing</text>
+  </g>
+  <g transform="translate(298 130)">
+    <rect class="card" width="200" height="110" rx="10" stroke-dasharray="6 5"/><rect width="200" height="5" rx="2.5" fill="#3495bc"/>
+    <text class="d hi" x="20" y="50" font-size="30">design</text>
+    <text class="p mid" x="20" y="82" font-size="16">UI changes only</text>
+  </g>
+  <g transform="translate(540 130)">
+    <rect class="card" width="200" height="110" rx="10"/><rect width="200" height="5" rx="2.5" fill="#2aacb4"/>
+    <text class="d hi" x="20" y="50" font-size="30">code</text>
+    <text class="p mid" x="20" y="82" font-size="16">build and test</text>
+  </g>
+  <g transform="translate(782 130)">
+    <rect class="card" width="200" height="110" rx="10"/><rect width="200" height="5" rx="2.5" fill="#38b09c"/>
+    <text class="d hi" x="20" y="50" font-size="30">review</text>
+    <text class="p mid" x="20" y="82" font-size="16">checks the change</text>
+  </g>
+  <g transform="translate(1024 130)">
+    <rect class="card" width="212" height="110" rx="10"/><rect width="212" height="5" rx="2.5" fill="#46b383"/>
+    <text class="d hi" x="20" y="50" font-size="30">ship</text>
+    <text class="p mid" x="20" y="82" font-size="16">commit and PR</text>
+  </g>
+
+  <path d="M44 356 H1236" stroke="hsl(222, 20%, 18%)"/>
+  <text class="m lo" x="44" y="398" font-size="15">ON DEMAND</text>
+  <text class="d hi" x="170" y="399" font-size="20">docs</text>
+  <text class="p mid" x="228" y="399" font-size="16">documentation</text>
+  <text class="d hi" x="420" y="399" font-size="20">code-review</text>
+  <text class="p mid" x="556" y="399" font-size="16">whole-codebase audit</text>
+</svg>

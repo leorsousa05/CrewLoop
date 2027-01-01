@@ -17,7 +17,7 @@ Keep the always-read `specs/memory/project-state.md` small by capping its Recent
 
 ## Context
 
-- Memory layout and session rules: [conventions.md](../../../references/conventions.md) §Spec Folder Structure, [workflow.md](../../../references/workflow.md) rule 13, [decisions/README.md](../../memory/decisions/README.md).
+- Memory layout and session rules: [conventions.md](../../../skills/_shared/references/conventions.md) §Spec Folder Structure, [workflow.md](../../../skills/_shared/references/workflow.md) rule 13, [decisions/README.md](../../memory/decisions/README.md).
 - Baseline: `project-state.md` was 20,894 bytes with 49 dated decisions and is read by Plan, Code, and Docs at every session start.
 - Prior art: Guarana bounds injected memory (ADR-038) and states that restored memory is stale-able data that cannot override current instructions.
 - Enforcement depends on [spec-064](../01-cli/spec-064-cli-validate-specs.md) (`crewloop validate-specs`, which superseded spec-062's Python script).

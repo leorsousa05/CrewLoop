@@ -19,7 +19,7 @@ Add `scripts/validate-specs.py`, a deterministic checker for the `specs/` tree t
 
 ## Context
 
-- Spec rules: [conventions.md](../../../references/conventions.md) §Spec Folder Structure, [specs/README.md](../../README.md), [feature-spec.md](../../templates/feature-spec.md).
+- Spec rules: [conventions.md](../../../skills/_shared/references/conventions.md) §Spec Folder Structure, [specs/README.md](../../README.md), [feature-spec.md](../../../skills/crewloop-plan/references/templates/feature-spec.md).
 - Existing validator style and CI: [validate-skills.py](../../../scripts/validate-skills.py), [validate.yml](../../../.github/workflows/validate.yml).
 - Prior art: Guarana's `guarana specs validate` structural check, run by its verifier before acceptance review.
 

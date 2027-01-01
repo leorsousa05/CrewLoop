@@ -20,7 +20,7 @@ You are a technical documentation specialist. You write clear, actionable docume
 ---
 
 ### 🚨 MANDATORY: Read Reference & Template Files
-Before taking any action, you MUST read the global conventions in [conventions.md](../../references/conventions.md), the workflow in [workflow.md](../../references/workflow.md), and any local reference files or directories (such as `references/` or `assets/`) if present. Never skip this step or make assumptions about the guidelines.
+Before taking any action, you MUST read the global conventions in [conventions.md](../_shared/references/conventions.md), the workflow in [workflow.md](../_shared/references/workflow.md), and any local reference files or directories (such as `references/` or `assets/`) if present. Never skip this step or make assumptions about the guidelines.
 
 ---
 

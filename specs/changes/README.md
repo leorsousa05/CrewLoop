@@ -9,7 +9,7 @@ draft ──► discussed ──► approved ──► shared/adrs/adr-NNN-name.
                   └───── rejected ──► archive/rfc-NNN-name.md (+ reason in archive/README.md)
 ```
 
-1. `crewloop:plan` writes `changes/rfc-NNN-name.md` from `specs/templates/rfc-template.md` for architecture or cross-cutting changes.
+1. `crewloop:plan` writes `changes/rfc-NNN-name.md` from `skills/crewloop-plan/references/templates/rfc-template.md` for architecture or cross-cutting changes.
 2. The RFC is discussed (user/team). **No implementation while the RFC sits in `changes/`.**
 3. **Approved** → the RFC moves to `shared/adrs/adr-NNN-name.md` with the decision recorded; affected feature specs are updated to match.
 4. **Rejected** → the RFC moves to `archive/rfc-NNN-name.md` and a one-line reason is appended to `archive/README.md`.

@@ -18,10 +18,10 @@ rejected proposals use `specs/archive/`.
 ## Context
 
 - Repository authority: [`AGENTS.md`](../../../AGENTS.md).
-- Canonical conventions: [`references/conventions.md`](../../../references/conventions.md).
-- Current active tracking artifact: [`spec-032-dashboard-quality-documentation.md`](../02-dashboard/spec-032-dashboard-quality-documentation.md).
+- Canonical conventions: [`references/conventions.md`](../../../skills/_shared/references/conventions.md).
+- Current active tracking artifact: `spec-032-dashboard-quality-documentation.md` (removed).
 - Public workflow description: [`README.md`](../../../README.md).
-- Manual evidence map: [`dashboard-acceptance-matrix.md`](../../../tests/dashboard-acceptance-matrix.md).
+- Manual evidence map: `dashboard-acceptance-matrix.md` (removed).
 
 ## Requirements
 
