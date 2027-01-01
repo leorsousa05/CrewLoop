@@ -122,6 +122,18 @@ def validate_markdown_links(markdown_file: Path, content: str) -> list[str]:
     return errors
 
 
+def validate_skill_only_markers(content: str) -> list[str]:
+    skipping = False
+    for line in content.splitlines():
+        marker = line.strip()
+        if marker in ("<!-- skill-only:start -->", "<!-- skill-only:end -->"):
+            starts = marker.endswith("start -->")
+            if starts == skipping:
+                return ["Unbalanced skill-only markers"]
+            skipping = starts
+    return ["Unbalanced skill-only markers"] if skipping else []
+
+
 def load_contracts(path: Path) -> dict[str, dict[str, Any]]:
     try:
         parsed = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -323,6 +335,7 @@ def validate_skill(skill_dir: Path, contract: dict[str, Any] | None = None) -> l
         errors.append("Description is too short (< 20 characters)")
 
     errors.extend(validate_fences(content))
+    errors.extend(validate_skill_only_markers(content))
     errors.extend(validate_markdown_links(skill_file, content))
     if contract is not None:
         errors.extend(validate_contract(content, contract))

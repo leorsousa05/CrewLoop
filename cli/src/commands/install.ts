@@ -1,8 +1,10 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import type { CliOptions, CommandContext } from '../args';
 import { resolveSkills } from '../resolver';
 import { resolveAgentDir } from '../agents';
 import { installSkills } from '../installer';
+import { installAgents } from '../agent-renderer';
 import { removeLegacyHooks, type LegacyHookResult } from '../legacy-hooks';
 import { displayPath, pluralize } from '../output';
 
@@ -30,12 +32,91 @@ function reportLegacyHooks(
   return errors.length > 0 ? 1 : 0;
 }
 
+/** Role skills from an earlier install. The main chat would play the roles itself if they stayed. */
+function findRoleSkills(skillsDir: string): string[] {
+  if (!fs.existsSync(skillsDir)) return [];
+  // Every `crewloop-*` folder, so roles retired since that install are found too.
+  return fs.readdirSync(skillsDir).filter((name) => {
+    const file = path.join(skillsDir, name, 'SKILL.md');
+    return name.startsWith('crewloop-') && fs.existsSync(file) && /^name:\s*["']?crewloop:/m.test(fs.readFileSync(file, 'utf8'));
+  });
+}
+
+/** Moves the folders beside the real skills directory: same drive, and outside what hosts load. */
+function backUpRoleSkills(context: CommandContext, skillsDir: string, names: string[], dryRun?: boolean): number {
+  const backup = path.join(path.dirname(fs.realpathSync(skillsDir)), `crewloop-backup-${Date.now()}`);
+  let moved = 0;
+  try {
+    if (!dryRun) {
+      fs.mkdirSync(backup);
+      for (const name of names) {
+        fs.renameSync(path.join(skillsDir, name), path.join(backup, name));
+        moved += 1;
+      }
+    }
+  } catch (error) {
+    context.stderr(`error: moved ${moved} of ${names.length} old role skills to ${displayPath(backup)}`);
+    context.stderr(`${error instanceof Error ? error.message : String(error)}. Close what uses them and run again.`);
+    return 1;
+  }
+  const verb = dryRun ? 'dry-run: would move' : 'moved';
+  context.stdout(`${verb} ${pluralize(names.length, 'old role skill')} to ${displayPath(backup)}`);
+  return 0;
+}
+
+/** Claude Code gets the orchestrator and agents only (ADR 011); a partial team breaks the loop. */
+function installClaude(options: CliOptions, context: CommandContext): number {
+  const { stdout, stderr } = context;
+  if (options.skills?.length || options.symlink) {
+    stderr('error: --skill and --symlink are not supported for claude: agents are generated as a full team');
+    return 1;
+  }
+
+  const skillsDir = resolveAgentDir('claude');
+  const old = findRoleSkills(skillsDir);
+  if (old.length > 0 && !options.force) {
+    stderr(`error: ${pluralize(old.length, 'old role skill')} in ${displayPath(skillsDir)}; nothing changed`);
+    stderr('Run again with --force to move them to a backup and install the agents.');
+    if (fs.realpathSync(skillsDir) !== path.resolve(skillsDir)) {
+      stderr(`note: that folder is a link to ${fs.realpathSync(skillsDir)}; other tools reading it will lose them too`);
+    }
+    return 1;
+  }
+
+  // Preflight: install the whole team or nothing.
+  let result = installAgents(context.packageRoot, skillsDir, true);
+  const blocked = result.skipped.length > 0;
+  if (!blocked && !options.dryRun) result = installAgents(context.packageRoot, skillsDir);
+
+  for (const file of result.skipped) {
+    stdout(`skipped agent: ${displayPath(file)} was not created by crewloop`);
+  }
+  if (blocked) {
+    stderr('error: nothing changed; move the files above, then run again');
+    return 1;
+  }
+
+  const prefix = options.dryRun ? 'dry-run: would install' : 'installed';
+  if (result.installed.length > 0) {
+    stdout(`${prefix} ${pluralize(result.installed.length, 'agent')} and the crewloop skill`);
+  }
+  return old.length > 0 ? backUpRoleSkills(context, skillsDir, old, options.dryRun) : 0;
+}
+
 export async function runInstall(
   options: CliOptions,
   context: CommandContext,
   removeHooksFn: typeof removeLegacyHooks = removeLegacyHooks
 ): Promise<number> {
   const { stdout, stderr } = context;
+
+  if (options.agent === 'claude' && !options.target) {
+    const status = installClaude(options, context);
+    // A refused or failed install leaves everything else alone too.
+    if (status !== 0) return status;
+    return reportLegacyHooks(removeHooksFn({ dryRun: options.dryRun }), options, context);
+  }
+
   const skills = resolveSkills(context.packageRoot, options.skills);
 
   if (skills.length === 0) {

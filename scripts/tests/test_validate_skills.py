@@ -151,7 +151,7 @@ class ValidateSkillsTest(unittest.TestCase):
         self.assertEqual(len(contracts), len(validate_skills.CANONICAL_SKILLS))
         self.assertEqual(
             {validate_skills.expected_dir_name(n) for n in contracts},
-            {path.name for path in (repository_root / "skills").iterdir() if path.is_dir() and path.name != "_shared"},
+            {path.name for path in (repository_root / "skills").iterdir() if path.is_dir() and not path.name.startswith("_")},
         )
         self.assertEqual(
             validate_skills.validate_repository(
@@ -223,6 +223,11 @@ class ValidateSkillsTest(unittest.TestCase):
         temp, skill_dir = self.create_skill(content)
         self.addCleanup(temp.cleanup)
         self.assertEqual(validate_skills.validate_skill(skill_dir, CONTRACT), [])
+
+    def test_rejects_unbalanced_skill_only_markers(self) -> None:
+        temp, skill_dir = self.create_skill(valid_content("\n<!-- skill-only:start -->\n"))
+        self.addCleanup(temp.cleanup)
+        self.assertIn("Unbalanced skill-only markers", validate_skills.validate_skill(skill_dir, CONTRACT))
 
 
 if __name__ == "__main__":

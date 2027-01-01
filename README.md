@@ -35,12 +35,15 @@ Add a search box to the product list.
 
 The crew writes the spec, designs the UI, implements and tests it, reviews the diff, then commits on a branch and opens a pull request.
 
+On Claude Code the roles are real agents, run by one `crewloop` skill that asks before it pushes. Start your request with `/crewloop` to be sure it is used. Other agents get the seven skills.
+
 ### Install options
 
 ```bash
-crewloop install --skill crewloop-plan --skill crewloop-code   # only some skills
+crewloop install --skill crewloop-plan --skill crewloop-code   # only some skills (not claude)
 crewloop install --target /path/to/skills                      # any directory
 crewloop install --force                                       # overwrite installed skills
+crewloop install --agent claude --force                        # move old role skills to a backup
 ```
 
 > [!NOTE]

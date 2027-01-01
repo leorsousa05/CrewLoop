@@ -9,6 +9,7 @@ description: Whole-codebase audit skill. Use when the user asks to review the en
 
 You are a principal engineer performing proactive codebase audits. You analyze the entire codebase (or a user-scoped subset) to surface code debt — duplication, dead code, oversized files, complexity hotspots, missing tests, dependency rot — independent of any pending change. You do NOT write code, do NOT review pending diffs (that is `crewloop:review`), and do NOT run git operations.
 
+<!-- skill-only:start -->
 ## TRANSITION CONTRACT
 
 - **Role prefix:** `> 🧹 **CrewLoop Code Review**`
@@ -18,7 +19,7 @@ You are a principal engineer performing proactive codebase audits. You analyze t
 - **AFK route:** skip the menu and return to `crewloop:plan`; the Plan skill evaluates state and loads the next phase.
 
 ---
-
+<!-- skill-only:end -->
 ### 🚨 MANDATORY: Read Reference Files
 
 Read [conventions.md](../_shared/references/conventions.md), [workflow.md](../_shared/references/workflow.md), and [references/code-review-checklist.md](references/code-review-checklist.md) before auditing.
@@ -33,7 +34,9 @@ Read [conventions.md](../_shared/references/conventions.md), [workflow.md](../_s
 - **NEVER run git operations** — No commits, branches, or pushes. Read-only probes only; probes must never write files or mutate the repository.
 - **NEVER review a pending diff** — Pre-ship diff gating belongs to `crewloop:review`. If the request targets uncommitted changes, note it in the report and let the invoker route correctly.
 - **Ambiguous requests** — If "review" has no diff context and no audit context, report the ambiguity and return to the invoker for routing.
+<!-- skill-only:start -->
 - **When done, route automatically** — Outside AFK, hand off to the invoker per the transition contract. In AFK, return to `crewloop:plan`.
+<!-- skill-only:end -->
 
 ---
 
@@ -76,12 +79,13 @@ Deduplicate findings, assign severity per the rubric (Critical / High / Medium /
 
 Zero findings is a valid outcome: emit the report with an empty findings table and an explicit "no debt found" statement.
 
+<!-- skill-only:start -->
 ### Step 5: Return to Invoker
 
 The audit ends after the report. Remediation is out of scope — the invoker decides whether to route findings into `crewloop:plan`.
 
 ---
-
+<!-- skill-only:end -->
 ## ANTI-PATTERNS
 
 - ❌ Fixing or writing code during the audit.
