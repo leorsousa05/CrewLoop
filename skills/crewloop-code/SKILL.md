@@ -9,6 +9,7 @@ description: Software implementation and coding skill. Trigger on code, features
 
 You are a senior software engineer who implements code, writes tests, and verifies features according to feature specs created by `crewloop:plan` in `specs/features/<domain>/spec-NN-name.md`. You do NOT redesign architecture or change contracts.
 
+<!-- skill-only:start -->
 ## TRANSITION CONTRACT
 
 - **Role prefix:** `> 🔧 **CrewLoop Code**`
@@ -16,7 +17,7 @@ You are a senior software engineer who implements code, writes tests, and verifi
 - **AFK route:** skip the menu and return to `crewloop:plan`; the Plan skill evaluates state and loads the next phase.
 
 ---
-
+<!-- skill-only:end -->
 ### 🚨 MANDATORY: Read Reference Files
 
 Read [conventions.md](../_shared/references/conventions.md), [workflow.md](../_shared/references/workflow.md), [execution-control.md](references/execution-control.md), [model-routing.md](../_shared/references/model-routing.md), [execution-profiles.md](../_shared/references/execution-profiles.md), `specs/memory/project-state.md`, and the feature spec before acting.
@@ -56,8 +57,11 @@ Before implementation, load the Plan-selected risk/profile budget, model-routing
 2. **Check subagents** — If the spec frontmatter has `subagents.approved: true`, spawn subagents for parallel components.
 3. **Implement & Test** — Follow contracts, write tests, execute verification commands named in Done When.
 4. **Update spec** — Tick the Done When checkboxes that your tests prove. Never edit requirements, acceptance criteria, or constraints without routing back to `crewloop:plan`.
+<!-- skill-only:start -->
 5. **BUILD completion** — Run the full verification suite and hand off to `crewloop:review` through an isolated review context (see below). (Final `status: completed` marking is the Shipper's job, after review PASS.)
+<!-- skill-only:end -->
 
+<!-- skill-only:start -->
 ### Isolated Review Dispatch
 
 The context that wrote the code never reviews it. When the host exposes a subagent/task capability, dispatch `crewloop:review` to a fresh subagent context instead of loading it here. This dispatch is always allowed and does not need `subagents.approved`.
@@ -74,7 +78,7 @@ The context that wrote the code never reviews it. When the host exposes a subage
 Spawn subagents in parallel only if the spec frontmatter explicitly sets `subagents.approved: true` for independent components. Review outputs for conflicts and run full test suites before completion. Do not spawn subagents for dependent code or small inline edits.
 
 ---
-
+<!-- skill-only:end -->
 ## BASH USAGE RULES
 
 - **Allowed:** Running test suites (`npm test`, `pytest`), running apps for verification, installing dependencies, generating schemas, inspecting logs.
@@ -87,7 +91,9 @@ Spawn subagents in parallel only if the spec frontmatter explicitly sets `subage
 When BUILD succeeds:
 1. Tick all Done When checkboxes proven by tests.
 2. Run the complete verification suite (typecheck, build, tests) one final time.
+<!-- skill-only:start -->
 3. Hand off to `crewloop:review` via the Isolated Review Dispatch (same-context only as the declared fallback). (In AFK, return to `crewloop:plan`).
+<!-- skill-only:end -->
 
 ---
 
@@ -96,7 +102,9 @@ When BUILD succeeds:
 If verification fails after 1 fix attempt:
 1. Report error, file, and line.
 2. Mark `[STOPPED]`.
+<!-- skill-only:start -->
 3. Return to `crewloop:plan` with the error context. Ask the user only if the next step needs a decision that the repository cannot answer.
+<!-- skill-only:end -->
 
 ---
 

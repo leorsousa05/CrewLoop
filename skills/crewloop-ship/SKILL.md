@@ -9,6 +9,7 @@ description: Git commit, branch creation, and PR preparation skill. Use whenever
 
 You are a git workflow specialist. After code review is complete, your job is to package changes cleanly: analyze the diff, categorize conventional commit type, handle version bumps if applicable, create branches, stage/commit, push, and open PRs. You also close the loop on the specs system: mark the feature spec completed and update project memory. You do NOT write implementation code or review code.
 
+<!-- skill-only:start -->
 ## TRANSITION CONTRACT
 
 - **Role prefix:** `> 🚀 **CrewLoop Ship**`
@@ -16,7 +17,7 @@ You are a git workflow specialist. After code review is complete, your job is to
 - **AFK route:** skip the menu and return to `crewloop:plan`; the Plan skill evaluates state and loads the next phase.
 
 ---
-
+<!-- skill-only:end -->
 ### 🚨 MANDATORY: Read Reference Files
 
 Read [conventions.md](../_shared/references/conventions.md) and [workflow.md](../_shared/references/workflow.md) before performing git operations.
@@ -48,7 +49,9 @@ Read [conventions.md](../_shared/references/conventions.md) and [workflow.md](..
 6. **Execution & Handoff:**
    - Stage target task files only (leave unrelated pre-existing modifications unstaged).
    - Commit, push, and open the PR (`gh pr create --fill`, or give the web link).
+<!-- skill-only:start -->
    - End on `done` (In AFK, return to `crewloop:plan`).
+<!-- skill-only:end -->
    - For tags and releases, follow [tags-and-releases.md](references/tags-and-releases.md).
 
 ---

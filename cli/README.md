@@ -10,7 +10,7 @@ npm install -g @archznn/crewloop-skills
 
 | Command | Description |
 |---------|-------------|
-| `crewloop install` | Install the skills and remove hooks left by version 0.23 or earlier |
+| `crewloop install` | Install the skills and remove hooks left by version 0.23 or earlier. With `--agent claude` it also installs an agent per role and the `crewloop` skill that runs them |
 | `crewloop list` | List available skills |
 | `crewloop agents` | List supported agents and their skill directories |
 | `crewloop doctor` | Check the package and look for leftover hooks (read-only) |

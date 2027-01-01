@@ -3,6 +3,7 @@ import type { CliOptions, CommandContext } from '../args';
 import { resolveSkills } from '../resolver';
 import { resolveAgentDir } from '../agents';
 import { installSkills } from '../installer';
+import { installAgents } from '../agent-renderer';
 import { removeLegacyHooks, type LegacyHookResult } from '../legacy-hooks';
 import { displayPath, pluralize } from '../output';
 
@@ -28,6 +29,27 @@ function reportLegacyHooks(
   }
 
   return errors.length > 0 ? 1 : 0;
+}
+
+/** Agents exist for Claude Code only so far; a custom target gets skills alone. */
+function installRoleAgents(options: CliOptions, context: CommandContext, targetDir: string): number {
+  if (options.agent !== 'claude' || options.target) return 0;
+  // A partial team breaks the loop.
+  if (options.skills?.length) return 0;
+  try {
+    const { installed, skipped } = installAgents(context.packageRoot, targetDir, options.dryRun);
+    if (installed.length > 0) {
+      const verb = options.dryRun ? 'dry-run: would install' : 'installed';
+      context.stdout(`${verb} ${pluralize(installed.length, 'agent')} and the crewloop skill`);
+    }
+    for (const file of skipped) {
+      context.stdout(`skipped agent: ${displayPath(file)} was not created by crewloop`);
+    }
+    return 0;
+  } catch (error) {
+    context.stderr(`error: ${error instanceof Error ? error.message : String(error)}`);
+    return 1;
+  }
 }
 
 export async function runInstall(
@@ -70,7 +92,8 @@ export async function runInstall(
       for (const name of preview.skipped) stdout(`- ${name} (existing)`);
     }
 
-    return reportLegacyHooks(removeHooksFn({ dryRun: true }), options, context);
+    const agents = installRoleAgents(options, context, targetDir);
+    return reportLegacyHooks(removeHooksFn({ dryRun: true }), options, context) || agents;
   }
 
   const result = installSkills(
@@ -103,5 +126,6 @@ export async function runInstall(
     return 1;
   }
 
-  return reportLegacyHooks(removeHooksFn(), options, context);
+  const agents = installRoleAgents(options, context, targetDir);
+  return reportLegacyHooks(removeHooksFn(), options, context) || agents;
 }

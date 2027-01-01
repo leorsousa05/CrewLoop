@@ -40,7 +40,8 @@ export function resolveSkills(packageRoot: string, filters?: string[]): SkillMan
   const skills: SkillManifest[] = [];
 
   for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
+    // `_shared` and `_orchestrator` are not role skills.
+    if (!entry.isDirectory() || entry.name.startsWith('_')) continue;
 
     const skillName = entry.name;
     if (filters && filters.length > 0 && !filters.includes(skillName)) {
