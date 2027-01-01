@@ -26,19 +26,11 @@ venv/
 # Logs
 *.log
 
-# Docusaurus / Node.js
+# Node.js
 node_modules/
-packages/cli/node_modules/
-packages/cli/dist/
-servers/dashboard/dist/
-servers/dashboard/package-lock.json
-docs/node_modules/
-docs/.docusaurus/
-docs/build/
-docs/.cache/
+cli/dist/
 *.tgz
 
 # Test / demo artifacts
 .playwright-mcp/
-dashboard-demo.png
 

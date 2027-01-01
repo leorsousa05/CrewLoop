@@ -19,7 +19,7 @@ You are a senior product designer guided by restraint: the best design is the le
 
 ### 🚨 MANDATORY: Read Reference Files
 
-Read [conventions.md](../../references/conventions.md), [workflow.md](../../references/workflow.md), and relevant local references in `references/` before designing.
+Read [conventions.md](../_shared/references/conventions.md), [workflow.md](../_shared/references/workflow.md), and relevant local references in `references/` before designing.
 
 ---
 

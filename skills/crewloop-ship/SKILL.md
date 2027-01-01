@@ -19,7 +19,7 @@ You are a git workflow specialist. After code review is complete, your job is to
 
 ### 🚨 MANDATORY: Read Reference Files
 
-Read [conventions.md](../../references/conventions.md) and [workflow.md](../../references/workflow.md) before performing git operations.
+Read [conventions.md](../_shared/references/conventions.md) and [workflow.md](../_shared/references/workflow.md) before performing git operations.
 
 ---
 
@@ -38,10 +38,8 @@ Read [conventions.md](../../references/conventions.md) and [workflow.md](../../r
 
    <body>
    ```
-4. **Determine Collaboration Mode:**
-   - **Solo:** Stage target files and push directly to `main`.
-   - **Teamwork:** Create branch `<type>/<short-desc>`, stage target files, commit, push, and open PR (`gh pr create --fill` or web link).
-5. **Close the Spec Loop (after push):** Ship is the single owner of task-closing memory — Plan and Docs do not write chat-logs or update `project-state.md`, so this step runs exactly once per task.
+4. **Choose the Branch:** Work on a branch (`<type>/<short-desc>`, or the one already checked out for this task) and open a PR. Push directly to `main` only when the user asks for it, because a push there can trigger releases and leaves nothing to review first.
+5. **Close the Spec Loop (before committing, so the update ships with the change):** Ship is the single owner of task-closing memory — Plan and Docs do not write chat-logs or update `project-state.md`, so this step runs exactly once per task.
    - Mark the feature spec `status: completed` and `completed: YYYY-MM-DD` in `specs/features/<domain>/spec-NN-name.md`. The spec **stays** in `features/` as the source of truth — never archive completed feature specs.
    - Append a 10-20 line summary to `specs/memory/chat-logs/YYYY-MM-DD-topic.md` (what was done, decisions, tests run).
    - Update `specs/memory/project-state.md` (module status, last chat, next task). Insert the new decision at the top of Recent decisions; while it holds more than 10 dated entries, move the oldest entries, verbatim and oldest first, to the bottom of `specs/memory/decisions/decision-log.md` until 10 remain.
@@ -49,9 +47,9 @@ Read [conventions.md](../../references/conventions.md) and [workflow.md](../../r
    - If this change was an approved RFC, move it from `specs/changes/` to `specs/shared/adrs/` (or, if rejected, to `specs/archive/` with a reason in `specs/archive/README.md`).
 6. **Execution & Handoff:**
    - Stage target task files only (leave unrelated pre-existing modifications unstaged).
-   - Commit and push safely.
-   - When a benchmark record is part of the task, carry only one sanitized `TaskExecutionRecord` or the bounded `execution_record_unavailable` result. Never stage raw telemetry, provider payloads, prompts, responses, paths, credentials, or session identifiers, and never activate a policy from benchmark output.
+   - Commit, push, and open the PR (`gh pr create --fill`, or give the web link).
    - End on `done` (In AFK, return to `crewloop:plan`).
+   - For tags and releases, follow [tags-and-releases.md](references/tags-and-releases.md).
 
 ---
 

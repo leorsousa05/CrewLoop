@@ -1,0 +1,462 @@
+import React, { useState, useEffect } from 'react';
+import { SkillVisualizer } from './SkillVisualizer';
+import { TerminalSimulator } from './TerminalSimulator';
+import { sidebarConfig } from '../sidebarConfig';
+import {
+  ArrowRight,
+  X,
+  Check,
+  Copy,
+  ShieldWarning,
+  ShieldCheck,
+  BookOpen,
+  Warning,
+  MapTrifold,
+  PaintBrush,
+  Code,
+  MagnifyingGlass,
+  Rocket
+} from '@phosphor-icons/react';
+
+interface LandingPageProps {
+  onNavigateToDocs: (path: string) => void;
+}
+
+interface SkillDetails {
+  id: string;
+  name: string;
+  role: string;
+  desc: string;
+  cannotDo: string[];
+  icon: React.ReactNode;
+}
+
+// Doc pages that actually exist — the modal's "Read Full Guide" button is
+// hidden for skills without one (review follow-up, spec 024).
+const AVAILABLE_DOC_IDS = new Set(sidebarConfig.flatMap(cat => cat.items.map(i => i.id)));
+
+export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateToDocs }) => {
+  const [copied, setCopied] = useState(false);
+  const [selectedSkillForModal, setSelectedSkillForModal] = useState<SkillDetails | null>(null);
+  const [cliCommandText, setCliCommandText] = useState('');
+  const fullCliCommand = 'npm i -g @archznn/crewloop-skills && crewloop install';
+
+  // Typewriter for the install command — content motion, not decoration.
+  // Reduced-motion users get the full command instantly (design-ui.md §6/§10).
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCliCommandText(fullCliCommand);
+      return;
+    }
+    let index = 0;
+    const interval = setInterval(() => {
+      setCliCommandText(fullCliCommand.slice(0, index + 1));
+      index++;
+      if (index >= fullCliCommand.length) {
+        clearInterval(interval);
+      }
+    }, 35);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // ESC closes any open overlay (review follow-up, spec 024 — never existed before).
+  const anyModalOpen = selectedSkillForModal !== null;
+  useEffect(() => {
+    if (!anyModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedSkillForModal(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [anyModalOpen]);
+
+  const handleCopyInstall = () => {
+    navigator.clipboard.writeText(fullCliCommand);
+    setCopied(true);
+    setTimeout(() => {
+      setCopied(false);
+    }, 1200);
+  };
+
+  const coreSkillsList: SkillDetails[] = [
+    {
+      id: 'core/crewloop-plan',
+      name: 'CrewLoop Plan',
+      role: 'Specs & Contracts',
+      desc: 'Writes the feature spec in specs/features/ before coding begins.',
+      cannotDo: ['Writes implementation code', 'Runs git commands', 'Configures build scripts'],
+      icon: <MapTrifold className="w-5 h-5" />
+    },
+    {
+      id: 'core/crewloop-design',
+      name: 'CrewLoop Design',
+      role: 'Visual UI/UX Specs',
+      desc: 'Defines design tokens, responsive layouts, and visual specifications for UI components.',
+      cannotDo: ['Writes functional code', 'Git operations', 'Runs database migrations'],
+      icon: <PaintBrush className="w-5 h-5" />
+    },
+    {
+      id: 'core/crewloop-code',
+      name: 'CrewLoop Code',
+      role: 'Code Implementation',
+      desc: 'Implements source code and unit tests. The only role permitted to modify codebase source files.',
+      cannotDo: ['Git operations', 'Code reviews', 'Modifies system structure'],
+      icon: <Code className="w-5 h-5" />
+    },
+    {
+      id: 'core/crewloop-review',
+      name: 'CrewLoop Review',
+      role: 'Quality Assurance',
+      desc: 'Audits spec compliance, runs local tests, and performs security checks for exposed credentials.',
+      cannotDo: ['Writes implementation code', 'Runs git commands', 'Approves own code'],
+      icon: <MagnifyingGlass className="w-5 h-5" />
+    },
+    {
+      id: 'core/crewloop-ship',
+      name: 'CrewLoop Ship',
+      role: 'Git & PR Preparer',
+      desc: 'Manages repository branches, pushes committed changes, and prepares pull requests following Conventional Commits.',
+      cannotDo: ['Reviews code', 'Writes code', 'Alters spec files'],
+      icon: <Rocket className="w-5 h-5" />
+    }
+  ];
+
+  const supportingSkillsList: SkillDetails[] = [
+    {
+      id: 'supporting/crewloop-docs',
+      name: 'CrewLoop Docs',
+      role: 'Documentation',
+      desc: 'Writes and updates project READMEs, subsystem manuals, and API guides.',
+      cannotDo: ['Modifies logic code', 'Alters spec files', 'Configures build scripts'],
+      icon: <BookOpen className="w-5 h-5" />
+    },
+    {
+      id: 'supporting/crewloop-code-review',
+      name: 'CrewLoop Code Review',
+      role: 'Codebase Audit',
+      desc: 'Audits the whole codebase for duplication, dead code, complexity and missing tests.',
+      cannotDo: ['Writes code', 'Git operations', 'Reviews pending diffs'],
+      icon: <MagnifyingGlass className="w-5 h-5" />
+    }
+  ];
+
+  return (
+    <div className="relative min-h-screen bg-base text-text-primary overflow-x-hidden pt-14 pb-24 font-mono">
+
+      {/* Hero — asymmetrical: thesis left, install slab + live terminal right */}
+      <section className="max-w-7xl mx-auto px-6 pt-20 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="lg:col-span-6 space-y-6 text-left animate-fade-in">
+          <span className="label">CrewLoop — standardized agent workflow</span>
+
+          <h1 className="text-display-3xl font-display font-bold tracking-tight text-text-primary">
+            Structured software <br />
+            with AI agents.
+          </h1>
+
+          <p className="font-prose text-prose text-text-secondary max-w-xl">
+            CrewLoop organizes AI agent execution into isolated roles — from requirements discovery to pull request.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+            <button
+              onClick={() => onNavigateToDocs('getting-started/what-is-crewloop')}
+              className="btn-primary w-full sm:w-auto justify-center"
+            >
+              <span>Get started</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => onNavigateToDocs('concepts/workflow')}
+              className="btn-ghost w-full sm:w-auto justify-center border border-border-default"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Explore the docs</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-5 pt-3">
+            <span className="label">Compatible agents</span>
+            <div className="flex items-center gap-4">
+              <img src="assets/images/claude-ai-icon.png" alt="Claude Code" className="w-7 h-7 object-contain opacity-80 hover:opacity-100 transition-opacity rounded-sm" title="Claude Code" />
+              <img src="assets/images/kimi-icon.png" alt="Kimi Code" className="w-7 h-7 object-contain opacity-80 hover:opacity-100 transition-opacity rounded-sm" title="Kimi Code" />
+              <img src="assets/images/antigravity-icon.png" alt="AGY" className="w-7 h-7 object-contain opacity-80 hover:opacity-100 transition-opacity rounded-sm" title="AGY" />
+              <img src="assets/images/opencode-icon.png" alt="OpenCode" className="w-7 h-7 object-contain opacity-80 hover:opacity-100 transition-opacity rounded-sm" title="OpenCode" />
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 space-y-4 animate-fade-in" style={{ animationDelay: '150ms' }}>
+          {/* Install slab */}
+          <div className="bg-inset border border-border-default rounded-lg overflow-hidden">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-border-default">
+              <span className="label">Install</span>
+              <button
+                onClick={handleCopyInstall}
+                className="btn-ghost !px-2 !py-1 text-label"
+                aria-label={copied ? 'Copied' : 'Copy install command'}
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-success" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <div
+              onClick={handleCopyInstall}
+              className="px-3 py-2.5 font-mono text-label text-text-secondary flex items-center cursor-pointer"
+              title="Click to copy"
+            >
+              <span className="text-accent select-none mr-2">$</span>
+              <span className="select-text break-all">{cliCommandText}</span>
+              <span className="w-[1px] h-3.5 bg-accent ml-0.5 flex-shrink-0 animate-caret-blink" />
+            </div>
+          </div>
+
+          <TerminalSimulator />
+        </div>
+      </section>
+
+      {/* The loop — workflow visualizer */}
+      <section className="max-w-7xl mx-auto px-6 py-16 border-t border-border-default">
+        <div className="mb-10">
+          <span className="label">The loop</span>
+          <h2 className="text-display-xl font-display font-bold text-text-primary mt-2 mb-3">Development Workflow</h2>
+          <p className="font-prose text-prose text-text-secondary max-w-xl">
+            Each phase operates under strict boundaries and hands off to the next one automatically.
+          </p>
+        </div>
+        <SkillVisualizer />
+      </section>
+
+      {/* Skills directory */}
+      <section className="max-w-7xl mx-auto px-6 py-16 border-t border-border-default">
+        <div className="mb-12">
+          <span className="label">Skills directory</span>
+          <h2 className="text-display-xl font-display font-bold text-text-primary mt-2 mb-3">Skills Directory</h2>
+          <p className="font-prose text-prose text-text-secondary max-w-xl">
+            The 7 specialized roles available to compose your development team. Click any card to inspect constraints.
+          </p>
+        </div>
+
+        <div className="space-y-12">
+          {/* Core pipeline — 2-col panels */}
+          <div>
+            <h3 className="label mb-6 flex items-center gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" aria-hidden="true" />
+              Core Sequential Pipeline
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {coreSkillsList.map((skill) => (
+                <button
+                  key={skill.id}
+                  onClick={() => setSelectedSkillForModal(skill)}
+                  className="panel panel-hoverable text-left cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-micro font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border text-accent-strong border-accent-dim bg-accent-subtle">
+                      Core Flow
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-text-muted group-hover:text-accent transition-colors" aria-hidden="true">{skill.icon}</span>
+                      <ArrowRight className="w-4 h-4 text-text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
+                    </div>
+                  </div>
+                  <h4 className="text-heading font-display font-semibold text-text-primary">
+                    {skill.name}
+                  </h4>
+                  <p className="text-label font-mono text-text-muted mt-1 mb-2">{skill.role}</p>
+                  <p className="text-label text-text-secondary leading-relaxed">
+                    {skill.desc}
+                  </p>
+                  <div className="mt-4 pt-3 border-t border-border-default text-micro font-mono text-text-muted">
+                    Inspect limits &amp; constraints
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Supporting cast — dense 3-col compact grid */}
+          <div>
+            <h3 className="label mb-6 flex items-center gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-running" aria-hidden="true" />
+              Specialists &amp; Support Roles
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {supportingSkillsList.map((skill) => (
+                <button
+                  key={skill.id}
+                  onClick={() => setSelectedSkillForModal(skill)}
+                  className="panel panel-hoverable !p-4 text-left cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-text-muted group-hover:text-accent transition-colors flex-shrink-0" aria-hidden="true">{skill.icon}</span>
+                      <h4 className="text-label font-display font-semibold text-text-primary truncate">
+                        {skill.name}
+                      </h4>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+                  </div>
+                  <p className="text-micro font-mono text-text-muted mt-1">{skill.role}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Comparison — split panels in status colors */}
+      <section className="max-w-7xl mx-auto px-6 py-16 border-t border-border-default">
+        <div className="mb-12">
+          <span className="label">Workflow comparison</span>
+          <h2 className="text-display-xl font-display font-bold text-text-primary mt-2 mb-3">Workflow Comparison</h2>
+          <p className="font-prose text-prose text-text-secondary max-w-xl">
+            The difference between free execution and a structured workflow with role isolation.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl">
+          <div className="panel border-l-2 !border-l-error">
+            <div className="flex items-center gap-3 mb-6 text-error">
+              <ShieldWarning className="w-5 h-5" />
+              <h4 className="text-heading font-display font-semibold">Standard AI Coding</h4>
+            </div>
+            <ul className="space-y-4 text-label text-text-secondary">
+              <li className="flex items-start gap-3">
+                <X className="w-4 h-4 text-error flex-shrink-0 mt-0.5" weight="bold" />
+                <span>Alters files immediately without technical specifications or task blueprints.</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <X className="w-4 h-4 text-error flex-shrink-0 mt-0.5" weight="bold" />
+                <span>Modifies multiple directories without context boundaries, leading to compilation breakage.</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <X className="w-4 h-4 text-error flex-shrink-0 mt-0.5" weight="bold" />
+                <span>Pushes untested changes directly to the remote repository.</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <X className="w-4 h-4 text-error flex-shrink-0 mt-0.5" weight="bold" />
+                <span>Skips static verification and security analysis, risking credential leaks.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="panel border-l-2 !border-l-success">
+            <div className="flex items-center gap-3 mb-6 text-success">
+              <ShieldCheck className="w-5 h-5" />
+              <h4 className="text-heading font-display font-semibold">CrewLoop Enforced Flow</h4>
+            </div>
+            <ul className="space-y-4 text-label text-text-secondary">
+              <li className="flex items-start gap-3">
+                <Check className="w-4 h-4 text-success flex-shrink-0 mt-0.5" weight="bold" />
+                <span>Requires task definitions and technical specs before coding begins.</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <Check className="w-4 h-4 text-success flex-shrink-0 mt-0.5" weight="bold" />
+                <span>Strict role isolation: CrewLoop Code implements, CrewLoop Review audits, and CrewLoop Ship commits.</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <Check className="w-4 h-4 text-success flex-shrink-0 mt-0.5" weight="bold" />
+                <span>Automatic formatting of branch structures and commits following Conventional Commits.</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <Check className="w-4 h-4 text-success flex-shrink-0 mt-0.5" weight="bold" />
+                <span>Integrates local test sweeps and security scanning prior to PR creation.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Skill details modal */}
+      {selectedSkillForModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-sheet-scrim-in"
+          style={{ background: 'var(--overlay)' }}
+          onClick={() => setSelectedSkillForModal(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedSkillForModal.name}
+            tabIndex={-1}
+            ref={(el) => el?.focus()}
+            className="relative max-w-lg w-full bg-surface border border-border-default rounded-xl overflow-hidden shadow-modal animate-modal-in focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border-default">
+              <div>
+                <h3 className="font-display font-semibold text-text-primary text-heading">{selectedSkillForModal.name}</h3>
+                <span className="text-micro font-mono text-accent uppercase tracking-wider mt-0.5 inline-block">
+                  {selectedSkillForModal.role}
+                </span>
+              </div>
+              <button
+                onClick={() => setSelectedSkillForModal(null)}
+                aria-label="Close skill details"
+                className="btn-ghost !p-1.5"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5">
+              <div>
+                <h5 className="label mb-1.5">Role Description</h5>
+                <p className="font-prose text-prose-sm text-text-secondary">{selectedSkillForModal.desc}</p>
+              </div>
+
+              <div className="bg-inset border border-border-default rounded-lg p-5">
+                <h5 className="text-micro font-semibold uppercase tracking-wider text-error flex items-center mb-3.5">
+                  <Warning className="w-4 h-4 mr-2" />
+                  Constraints: never does
+                </h5>
+                <ul className="space-y-2.5">
+                  {selectedSkillForModal.cannotDo.map((item, idx) => (
+                    <li key={idx} className="text-label text-text-secondary flex items-start gap-2.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-error mt-1.5 flex-shrink-0" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="px-6 py-4 border-t border-border-default flex items-center justify-end gap-2">
+              {AVAILABLE_DOC_IDS.has(selectedSkillForModal.id) && (
+                <button
+                  onClick={() => {
+                    setSelectedSkillForModal(null);
+                    onNavigateToDocs(selectedSkillForModal.id);
+                  }}
+                  className="btn-ghost text-label text-accent-strong border border-accent-dim hover:bg-accent-subtle"
+                >
+                  <span>Read Full Guide</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                onClick={() => setSelectedSkillForModal(null)}
+                className="btn-ghost text-label border border-border-default"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+};

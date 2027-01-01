@@ -15,7 +15,7 @@ Make the existing workspace test commands discover compiled tests consistently o
 
 ## Context
 
-- Existing workspace scripts: [`packages/cli/package.json`](../../../packages/cli/package.json) and [`servers/dashboard/package.json`](../../../servers/dashboard/package.json).
+- Existing workspace scripts: [`packages/cli/package.json`](../../../package.json) and `servers/dashboard/package.json` (removed).
 - Validation workflow: [`validate.yml`](../../../.github/workflows/validate.yml).
 - Current failure: the scripts pass the quoted glob `dist/**/*.test.js` to Node. On Windows, the glob is not expanded and Node exits before discovering tests, while `node --test dist` discovers the compiled test tree successfully.
 

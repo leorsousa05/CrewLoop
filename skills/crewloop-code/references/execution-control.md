@@ -73,10 +73,10 @@ Always preserve applicable `AGENTS.md` rules, security and authorization checks,
 ### Reuse and invalidation
 
 ```text
-Read servers/dashboard/src/state.ts at revision R1 -> cache success.
-Read servers/dashboard/src/state.ts at revision R1 -> reuse; no duplicate call.
-Write servers/dashboard/src/state.ts -> invalidate affected cache.
-Read servers/dashboard/src/state.ts at revision R2 -> execute again.
+Read cli/src/installer.ts at revision R1 -> cache success.
+Read cli/src/installer.ts at revision R1 -> reuse; no duplicate call.
+Write cli/src/installer.ts -> invalidate affected cache.
+Read cli/src/installer.ts at revision R2 -> execute again.
 ```
 
 ### Bounded no-progress handling

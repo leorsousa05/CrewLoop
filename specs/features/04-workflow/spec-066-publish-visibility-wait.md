@@ -17,7 +17,7 @@ Stop the `Publish CrewLoop to npm` workflow from failing after a successful `npm
 
 ## Context
 
-- Workflow: [publish-npm.yml](../../../.github/workflows/publish-npm.yml), job `publish`, step `Wait for package to be available`; release flow documented in [publishing.md](../../../docs/public/docs/contributing/publishing.md).
+- Workflow: [publish-npm.yml](../../../.github/workflows/publish-npm.yml), job `publish`, step `Wait for package to be available`; release flow documented in [publishing.md](../../../site/public/docs/contributing/publishing.md).
 - Evidence: runs `40009375975` (0.23.0) and `39891843100` (0.22.2) both passed `Publish package` and failed only the wait step after 64 s (12 × 5 s). The 0.23.0 registry timestamp (19:13:51Z) is about 100 s after its publish step finished (19:12:13Z). Both versions are live on npm.
 - `npm view` caches the registry packument (served with a multi-minute `max-age`), so polling without `--prefer-online` can keep returning the pre-publish document.
 - The step originally gated publishing the separate CLI package, which no longer exists ([spec-065](../03-docs/spec-065-install-command-package-name.md)); nothing depends on it now.

@@ -1,6 +1,6 @@
 # Specs — How Each Folder Works
 
-> Quick map of the specs system. Canonical rules live in `references/conventions.md` (§Spec Folder Structure) and `references/workflow.md` — when in doubt, those win.
+> Quick map of the specs system. Canonical rules live in `skills/_shared/references/conventions.md` (§Spec Folder Structure) and `skills/_shared/references/workflow.md` — when in doubt, those win.
 
 | Folder | Purpose | Who writes | Who reads (and when) |
 |--------|---------|-----------|----------------------|

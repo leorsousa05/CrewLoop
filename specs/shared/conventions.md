@@ -1,6 +1,6 @@
 # Conventions (shared)
 
-> Project-wide conventions for specs, commits, and code. The canonical full rules live in `references/conventions.md` at the repository root — this file is the shared pointer for specs and RFCs.
+> Project-wide conventions for specs, commits, and code. The canonical full rules live in `skills/_shared/references/conventions.md` — this file is the shared pointer for specs and RFCs.
 
 ## Spec conventions
 
@@ -26,4 +26,3 @@
 
 - Never store secrets in repository files.
 - Review scans for `API_KEY`, `SECRET`, `TOKEN`, `PASSWORD`, `PRIVATE_KEY`, `.env` files, build dirs, and AI artifacts.
-- Dashboard binds to `127.0.0.1` and strips dangerous keys before storage/broadcast.

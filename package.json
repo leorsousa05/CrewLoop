@@ -10,45 +10,33 @@
   },
   "homepage": "https://leorsousa05.github.io/CrewLoop/",
   "bin": {
-    "crewloop": "packages/cli/bin/crewloop.js",
-    "crewloop-shim": "servers/dashboard/bin/crewloop-shim.js"
+    "crewloop": "cli/bin/crewloop.js"
   },
   "files": [
     "skills/",
-    "references/",
-    "assets/",
-    "servers/dashboard/bin/",
-    "servers/dashboard/dist/",
-    "servers/dashboard/config-examples/",
-    "servers/dashboard/package.json",
-    "servers/dashboard/README.md",
-    "packages/cli/bin/",
-    "packages/cli/dist/",
-    "packages/cli/README.md",
+    "cli/bin/",
+    "cli/dist/",
+    "!cli/dist/tests/",
+    "!**/__pycache__/",
     "README.md",
     "LICENSE.md"
   ],
   "scripts": {
-    "build": "npm run build --workspaces",
-    "test": "npm test --workspaces",
-    "test:dashboard-acceptance": "node --test scripts/tests/dashboard-acceptance-matrix.test.mjs",
-    "check:dashboard-acceptance": "node scripts/check-dashboard-acceptance-matrix.mjs",
-    "prepublishOnly": "npm run build --workspaces"
+    "build": "tsc -p cli",
+    "test": "npm run build && node scripts/run-node-tests.mjs cli/dist",
+    "prepublishOnly": "npm run build"
   },
-  "dependencies": {
-    "@phosphor-icons/react": "^2.1.7",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "ws": "^8.18.0"
-  },
-  "workspaces": [
-    "packages/cli",
-    "servers/dashboard"
-  ],
   "keywords": [
     "ai-agent",
     "skills",
     "crewloop",
     "cli"
-  ]
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.4.0"
+  }
 }

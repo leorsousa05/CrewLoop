@@ -18,7 +18,7 @@ Ship the deterministic spec validator to every CrewLoop user as `crewloop valida
 ## Context
 
 - Rules being ported: [spec-062](../04-workflow/spec-062-deterministic-spec-validator.md) (placement and feature-spec rules) and [spec-063](../04-workflow/spec-063-bounded-project-memory.md) (project-state cap).
-- CLI structure and conventions: [packages/cli/AGENTS.md](../../../packages/cli/AGENTS.md); commands live in `packages/cli/src/commands/`, flags in `src/args.ts`, help in `src/help.ts`, tests in `src/tests/` (Node test runner).
+- CLI structure and conventions: [packages/cli/AGENTS.md](../../../cli/README.md); commands live in `packages/cli/src/commands/`, flags in `src/args.ts`, help in `src/help.ts`, tests in `src/tests/` (Node test runner).
 - Distribution: the CLI ships inside `@archznn/crewloop-skills` (root `package.json` `files` includes `packages/cli/dist/`); `scripts/` is not published.
 
 ## Requirements
