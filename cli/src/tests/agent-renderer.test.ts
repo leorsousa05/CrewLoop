@@ -101,22 +101,69 @@ describe('review agent', () => {
     assert.strictEqual(stripSkillOnly('a\n<!-- skill-only:start -->\nb\n<!-- skill-only:end -->\nc', 'f'), 'a\nc');
   });
 
-  it('is installed by the CLI for Claude Code only', () => {
-    const run = (...args: string[]) =>
-      spawnSync(process.execPath, [path.join(packageRoot, 'cli', 'bin', 'crewloop.js'), 'install', ...args], {
-        env: { ...process.env, HOME: home, USERPROFILE: home },
-        encoding: 'utf8',
-      });
+  const run = (...args: string[]) =>
+    spawnSync(process.execPath, [path.join(packageRoot, 'cli', 'bin', 'crewloop.js'), 'install', ...args], {
+      env: { ...process.env, HOME: home, USERPROFILE: home },
+      encoding: 'utf8',
+    });
 
+  const roleSkill = (name: string) => path.join(skillsDir, name, 'SKILL.md');
+  const write = (file: string, content: string) => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+  };
+  const backups = () => fs.readdirSync(path.join(home, '.claude')).filter((name) => name.startsWith('crewloop-backup-'));
+
+  it('is installed by the CLI for Claude Code only, without role skills', () => {
     assert.strictEqual(run('--agent', 'codex').status, 0);
     assert.strictEqual(run('--target', path.join(home, 'elsewhere'), '--agent', 'claude').status, 0);
-    assert.strictEqual(run('--agent', 'claude', '--skill', 'crewloop-code').status, 0);
-    assert.ok(!fs.existsSync(agentFile));
-    assert.ok(!fs.existsSync(path.join(skillsDir, '_orchestrator')));
+    assert.strictEqual(run('--agent', 'claude', '--skill', 'crewloop-code').status, 1);
+    assert.ok(!fs.existsSync(path.join(home, '.claude')));
 
     const claude = run('--agent', 'claude');
     assert.strictEqual(claude.status, 0, claude.stderr);
     assert.match(claude.stdout, /installed 7 agents/);
     assert.ok(fs.existsSync(agentFile));
+    assert.deepStrictEqual(fs.readdirSync(skillsDir), ['crewloop']);
+  });
+
+  it('moves old role skills to a backup only with --force', () => {
+    write(roleSkill('crewloop-plan'), '---\nname: crewloop:plan\n---\n');
+    write(roleSkill('crewloop-code'), 'my own skill\n');
+    write(roleSkill('crewloop-hub'), '---\nname: crewloop:hub\n---\n');
+
+    const plain = run('--agent', 'claude');
+    assert.strictEqual(plain.status, 1);
+    assert.match(plain.stderr, /--force/);
+    assert.ok(!fs.existsSync(agentFile));
+
+    assert.strictEqual(run('--agent', 'claude', '--force', '--dry-run').status, 0);
+    assert.deepStrictEqual(backups(), []);
+    assert.ok(!fs.existsSync(agentFile));
+
+    const forced = run('--agent', 'claude', '--force');
+    assert.strictEqual(forced.status, 0, forced.stderr);
+    assert.ok(!fs.existsSync(roleSkill('crewloop-plan')));
+    assert.ok(!fs.existsSync(roleSkill('crewloop-hub')));
+    assert.ok(fs.existsSync(path.join(home, '.claude', backups()[0], 'crewloop-plan', 'SKILL.md')));
+    assert.strictEqual(fs.readFileSync(roleSkill('crewloop-code'), 'utf8'), 'my own skill\n');
+    assert.ok(fs.existsSync(agentFile));
+  });
+
+  it('installs no partial team over a foreign file', () => {
+    write(agentFile, 'mine\n');
+
+    assert.strictEqual(run('--agent', 'claude').status, 1);
+    assert.deepStrictEqual(fs.readdirSync(path.join(home, '.claude', 'agents')), ['crewloop-review.md']);
+    assert.ok(!fs.existsSync(skillsDir));
+  });
+
+  it('keeps old role skills when an agent file is not ours', () => {
+    write(roleSkill('crewloop-plan'), '---\nname: crewloop:plan\n---\n');
+    write(agentFile, 'mine\n');
+
+    assert.strictEqual(run('--agent', 'claude', '--force').status, 1);
+    assert.ok(fs.existsSync(roleSkill('crewloop-plan')));
+    assert.ok(!fs.existsSync(path.join(skillsDir, 'crewloop')));
   });
 });
