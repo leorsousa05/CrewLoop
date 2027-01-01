@@ -1,35 +1,54 @@
-# CrewLoop
+<div align="center">
+
+<img src="site/public/assets/images/readme-hero.png" alt="CrewLoop: role-based AI skills that take every change from plan to pull request" width="100%">
 
 [![NPM version](https://img.shields.io/npm/v/@archznn/crewloop-skills)](https://www.npmjs.com/package/@archznn/crewloop-skills)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md)
 [![Tests](https://github.com/leorsousa05/CrewLoop/actions/workflows/validate.yml/badge.svg)](https://github.com/leorsousa05/CrewLoop/actions/workflows/validate.yml)
+[![Node](https://img.shields.io/node/v/@archznn/crewloop-skills)](https://nodejs.org)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md)
 
-CrewLoop is a set of role-based AI skills. Each skill is a `SKILL.md` instruction set that an agent loads and follows, so that every change goes through planning, design (when there is UI), implementation, review and shipping.
+[Documentation](https://leorsousa05.github.io/CrewLoop/) · [Get started](#get-started) · [The crew](#the-crew) · [CLI reference](cli/README.md)
 
-Documentation: <https://leorsousa05.github.io/CrewLoop/>
+</div>
 
-## Install
+CrewLoop gives your coding agent a team. Each role is a skill, a `SKILL.md` instruction set the agent loads and follows, so a change is planned, designed when it has UI, built, reviewed and shipped instead of improvised in one pass.
+
+- **Spec first.** Every change starts as a spec with testable acceptance criteria.
+- **Separate review.** The change is reviewed in a fresh context when the agent supports subagents, and the report says so when it does not.
+- **Automatic handoffs.** Each skill routes to the next. Say `stop`, `pause` or `re-analyze` to interrupt.
+- **Your agent.** Works with Claude Code, Kimi Code, Codex, AGY, OpenCode, Cursor and Windsurf.
+
+## Get started
+
+You need [Node.js](https://nodejs.org) 18 or newer.
 
 ```bash
 npm install -g @archznn/crewloop-skills
-crewloop install
+crewloop install --agent claude
 ```
+
+Use `kimi` (the default), `claude`, `codex`, `agy`, `opencode`, `cursor` or `windsurf` as the agent. Then ask it for a change:
+
+```text
+Add a search box to the product list.
+```
+
+The crew writes the spec, designs the UI, implements and tests it, reviews the diff, then commits on a branch and opens a pull request.
+
+### Install options
 
 ```bash
 crewloop install --skill crewloop-plan --skill crewloop-code   # only some skills
-crewloop install --agent claude                                # another agent's skill directory
 crewloop install --target /path/to/skills                      # any directory
 crewloop install --force                                       # overwrite installed skills
 ```
 
-Supported agents: `kimi` (default), `claude`, `codex`, `agy`, `opencode`, `cursor`, `windsurf`.
-
 > [!NOTE]
 > Upgrading from 0.23 or earlier: run `crewloop install --force` (add `--agent <id>` for each other agent you had installed). Those versions added agent hooks for a dashboard that has since been removed. Installing removes the hooks and keeps a backup of each file it changes.
 
-See [cli/README.md](cli/README.md) for every command.
-
 ## The crew
+
+<img src="site/public/assets/images/readme-workflow.png" alt="Workflow: plan, then design for UI changes, then code, review and ship. A failed review goes back to code. The docs and code-review skills run on demand." width="100%">
 
 | Skill | Responsibility |
 |-------|----------------|
@@ -41,44 +60,21 @@ See [cli/README.md](cli/README.md) for every command.
 | [`crewloop:docs`](skills/crewloop-docs/SKILL.md) | Documentation (on demand) |
 | [`crewloop:code-review`](skills/crewloop-code-review/SKILL.md) | Whole-codebase audit (on demand) |
 
-## Workflow
-
-```mermaid
-flowchart LR
-    P[plan] -->|UI| D[design] --> C[code]
-    P -->|no UI| C
-    C --> R[review]
-    R -->|pass| S[ship] --> done
-    R -->|fail| C
-```
-
-Skills hand off automatically. Say `stop`, `pause` or `re-analyze` to interrupt. The full rules are in [workflow.md](skills/_shared/references/workflow.md).
-
-## Repository layout
-
-```text
-cli/        The crewloop command (TypeScript)
-skills/     The seven skills, plus _shared/ references and templates
-site/       Documentation site (Vite + React), deployed to GitHub Pages
-specs/      Feature specs, RFCs, ADRs and project memory
-scripts/    Skill validation, test runner and their tests
-```
+The full rules are in [workflow.md](skills/_shared/references/workflow.md).
 
 ## Development
 
 ```bash
 npm install
 npm test
-python3 scripts/validate-skills.py
+python3 scripts/validate-skills.py   # needs PyYAML
 python3 -m unittest scripts.tests.test_validate_skills scripts.tests.test_automated_workflow
 ```
 
-The Python checks need `PyYAML`.
-
-## Releasing
-
-Merging a `package.json` version bump into `main` creates the `vX.Y.Z` tag and publishes `@archznn/crewloop-skills` to npm.
-
-## License
-
-[MIT](LICENSE.md)
+| Path | Contents |
+|------|----------|
+| `cli/` | The `crewloop` command (TypeScript) |
+| `skills/` | The seven skills, plus `_shared/` references and templates |
+| `site/` | Documentation site (Vite + React), deployed to GitHub Pages |
+| `specs/` | Feature specs, RFCs, ADRs and project memory |
+| `scripts/` | Skill validator, test runner, README image source |
