@@ -13,12 +13,12 @@ Remove the dashboard, flatten the repository, fix problems found in the seven sk
 
 ## Context
 
-See [architecture overview](../../shared/architecture-overview.md). Requested by the owner, who chose a flat layout, a slimmed specs tree and keeping the docs site.
+See [architecture overview](../../shared/architecture-overview.md). Requested by the owner, who chose a flat layout, and a slimmed specs tree. The owner later asked to delete the docs site, to be redone afterwards (last copy in commit `bd49500`).
 
 ## Requirements
 
 1. No dashboard code, CLI command, dependency or hook registration remains.
-2. Layout: `cli/`, `skills/` (with `_shared/`), `site/`, `specs/`, `scripts/`; one root package. Site images live in `site/public/assets/`, with no symlinks; spec templates live only in the Plan skill.
+2. Layout: `cli/`, `skills/` (with `_shared/`), `specs/`, `scripts/`, `assets/` (README images); one root package; spec templates live only in the Plan skill.
 3. Upgrading users lose the old hooks without losing their own configuration. Until they run `crewloop install`, a no-op `crewloop-shim` keeps the old hooks harmless (one release).
 4. Skills do not depend on removed tooling and do not link outside their installed folder.
 

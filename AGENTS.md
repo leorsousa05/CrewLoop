@@ -13,11 +13,11 @@ Guide for AI agents working in this repository.
 | `skills/crewloop-<slug>/` | One skill: `SKILL.md` and its own `references/` |
 | `skills/_shared/` | References and templates shared by all skills; installed as `_crewloop/` inside each skill |
 | `cli/` | `crewloop` command: `src/`, `src/tests/`, `bin/` |
-| `site/` | Documentation site (Vite + React + Tailwind), GitHub Pages |
 | `specs/` | Feature specs, RFCs, ADRs, project memory. Start with `specs/memory/project-state.md` |
-| `scripts/` | Skill validator, Node test runner, Python tests |
+| `scripts/` | Skill validator, Node test runner, Python tests, README image source |
+| `assets/` | Images for the README |
 
-There is one `package.json` for the CLI and the published package. `site/` has its own.
+There is one `package.json` for the CLI and the published package.
 
 ## Commands
 
@@ -27,7 +27,6 @@ There is one `package.json` for the CLI and the published package. `site/` has i
 | Validate skills | `python3 scripts/validate-skills.py` |
 | Test workflow contracts | `python3 -m unittest scripts.tests.test_validate_skills scripts.tests.test_automated_workflow` |
 | Validate specs | `node cli/bin/crewloop.js validate-specs` |
-| Build the site | `cd site && npm ci && npm run build` |
 
 ## Workflow
 

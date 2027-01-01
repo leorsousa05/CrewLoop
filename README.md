@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="site/public/assets/images/readme-hero.png" alt="CrewLoop: role-based AI skills that take every change from plan to pull request" width="100%">
+<img src="assets/images/readme-hero.png" alt="CrewLoop: role-based AI skills that take every change from plan to pull request" width="100%">
 
 [![NPM version](https://img.shields.io/npm/v/@archznn/crewloop-skills)](https://www.npmjs.com/package/@archznn/crewloop-skills)
 [![Tests](https://github.com/leorsousa05/CrewLoop/actions/workflows/validate.yml/badge.svg)](https://github.com/leorsousa05/CrewLoop/actions/workflows/validate.yml)
 [![Node](https://img.shields.io/node/v/@archznn/crewloop-skills)](https://nodejs.org)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md)
 
-[Documentation](https://leorsousa05.github.io/CrewLoop/) · [Get started](#get-started) · [The crew](#the-crew) · [CLI reference](cli/README.md)
+[Get started](#get-started) · [The crew](#the-crew) · [CLI reference](cli/README.md)
 
 </div>
 
@@ -48,7 +48,7 @@ crewloop install --force                                       # overwrite insta
 
 ## The crew
 
-<img src="site/public/assets/images/readme-workflow.png" alt="Workflow: plan, then design for UI changes, then code, review and ship. A failed review goes back to code. The docs and code-review skills run on demand." width="100%">
+<img src="assets/images/readme-workflow.png" alt="Workflow: plan, then design for UI changes, then code, review and ship. A failed review goes back to code. The docs and code-review skills run on demand." width="100%">
 
 | Skill | Responsibility |
 |-------|----------------|
@@ -75,6 +75,6 @@ python3 -m unittest scripts.tests.test_validate_skills scripts.tests.test_automa
 |------|----------|
 | `cli/` | The `crewloop` command (TypeScript) |
 | `skills/` | The seven skills, plus `_shared/` references and templates |
-| `site/` | Documentation site (Vite + React), deployed to GitHub Pages |
 | `specs/` | Feature specs, RFCs, ADRs and project memory |
 | `scripts/` | Skill validator, test runner, README image source |
+| `assets/` | README images |

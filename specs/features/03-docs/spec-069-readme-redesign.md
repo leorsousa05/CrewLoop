@@ -11,7 +11,7 @@ supersedes: []
 
 ## Objective
 
-Give the README a hero banner and a workflow diagram and restructure it around getting started. Also replace the logo with a five-segment loop (SVG source, PNG used by the README hero, site header and favicon). No code, skill or site page changes.
+Give the README a hero banner and a workflow diagram and restructure it around getting started. Also replace the logo with a five-segment loop (SVG source, PNG used by the README hero), with images in `assets/images/`. No code or skill changes.
 
 ## Edge Cases
 

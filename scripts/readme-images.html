@@ -1,15 +1,15 @@
 <!doctype html>
 <!--
-  Source of the README images in site/public/assets/images/.
+  Source of the README images in assets/images/.
   Render from the repository root (Git Bash, needs Chrome or Edge and network for the fonts):
 
   chrome --headless=new --default-background-color=00000000 --window-size=512,512 \
-    --screenshot="$(pwd -W)/site/public/assets/images/crewloop-logo.png" \
-    "file:///$(pwd -W)/site/public/assets/images/crewloop-logo.svg"
+    --screenshot="$(pwd -W)/assets/images/crewloop-logo.png" \
+    "file:///$(pwd -W)/assets/images/crewloop-logo.svg"
 
   for n in hero:420 workflow:440; do
     chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --virtual-time-budget=8000 \
-      --window-size=1280,${n#*:} --screenshot="$(pwd -W)/site/public/assets/images/readme-${n%:*}.png" \
+      --window-size=1280,${n#*:} --screenshot="$(pwd -W)/assets/images/readme-${n%:*}.png" \
       "file:///$(pwd -W)/scripts/readme-images.html#${n%:*}"
   done
 -->
@@ -56,7 +56,7 @@
   <text class="m" x="102" y="344" font-size="18" fill="#46b383">$</text>
   <text class="m hi" x="126" y="344" font-size="18">npm install -g @archznn/crewloop-skills</text>
 
-  <image href="../site/public/assets/images/crewloop-logo.svg" x="890" y="60" width="300" height="300"/>
+  <image href="../assets/images/crewloop-logo.svg" x="890" y="60" width="300" height="300"/>
 </svg>
 
 <svg id="workflow" width="1280" height="440" viewBox="0 0 1280 440">

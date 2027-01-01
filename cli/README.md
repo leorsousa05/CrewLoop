@@ -1,6 +1,6 @@
 # CrewLoop CLI
 
-The `crewloop` command installs the [CrewLoop](https://leorsousa05.github.io/CrewLoop/) skills into your agent's skill directory. It ships in `@archznn/crewloop-skills` and needs Node.js 18 or newer.
+The `crewloop` command installs the [CrewLoop](https://github.com/leorsousa05/CrewLoop#readme) skills into your agent's skill directory. It ships in `@archznn/crewloop-skills` and needs Node.js 18 or newer.
 
 ```bash
 npm install -g @archznn/crewloop-skills

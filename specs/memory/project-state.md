@@ -10,12 +10,11 @@
 |--------|--------|
 | Skills (5 core + 2 supporting) | Complete |
 | CLI (`cli/`) | Complete |
-| Docs site (`site/`) | Complete |
 | Specs system | Complete |
 
 ## Recent decisions
 
-- 2027-01-01: Spec 068 removes the dashboard (and the benchmark gate that depended on it), flattens the layout to `cli/`, `skills/`, `site/`, and makes `crewloop install` remove old hooks. Earlier entries that mention dashboard or `packages/cli` paths are history.
+- 2027-01-01: Spec 068 removes the dashboard (and the benchmark gate that depended on it), flattens the layout to `cli/` and `skills/`, and makes `crewloop install` remove old hooks. The docs site was then deleted, to be redone later (last copy in commit `bd49500`). Earlier entries that mention dashboard or `packages/cli` paths are history.
 - 2026-10-27: Spec 067 makes `crewloop:ship` the single owner of task-closing memory (Plan and Docs no longer write chat-logs or project-state; Plan only adds one Blockers line for a `[STOPPED]` task) and makes the micro-spec official with a template for low-risk fixes, resolving the "every task" vs "non-trivial" contradiction. Text-only; outside the continuous-optimization gate. Skill and spec validation passed; second isolated review PASS.
 - 2026-10-23: Spec 066 makes the post-publish npm visibility check informational: it polls with `--prefer-online` for up to ~5 minutes and warns instead of failing, because 0.22.2 and 0.23.0 published successfully but went red when the registry took ~100 s to show them. Contract tests pass on Windows and Linux; stub-npm behavioral tests pass on Linux and fail against the old step.
 - 2026-10-23: Specs 061, 063, 064 and 065 completed (062 superseded by 064). Review now runs in an isolated subagent context when the host supports it; `crewloop validate-specs` ships in the CLI (scoped with `--changed`, enforced in CI and called by Plan/Review/Ship); Recent decisions is capped at 10 with older entries in `decisions/decision-log.md`; install docs point to `@archznn/crewloop-skills`. CLI 132, dashboard 357 server + 92 UI + 5 preflight tests, both benchmarks, and skill/spec validation passed on Windows and on a clean Linux Node 22 install.

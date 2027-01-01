@@ -8,7 +8,7 @@
     "type": "git",
     "url": "https://github.com/leorsousa05/CrewLoop.git"
   },
-  "homepage": "https://leorsousa05.github.io/CrewLoop/",
+  "homepage": "https://github.com/leorsousa05/CrewLoop#readme",
   "bin": {
     "crewloop": "cli/bin/crewloop.js",
     "crewloop-shim": "cli/bin/crewloop-shim.js"

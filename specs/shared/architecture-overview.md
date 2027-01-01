@@ -65,10 +65,6 @@ The canonical transition contract lives in `skills/_shared/references/skill-cont
 
 Installed skills keep `SKILL.md` at the skill root. Files from `skills/_shared/` are placed under the reserved `_crewloop/` namespace, and `../_shared/` links in `SKILL.md` are rewritten to match (ADR 004).
 
-## 3. Docs site
-
-`site/` is a Vite + React + Tailwind SPA with hash routing. Pages are Markdown in `site/public/docs/`, listed in `site/src/sidebarConfig.ts`. It deploys to GitHub Pages from `site/dist`.
-
-## 4. Distribution
+## 3. Distribution
 
 One public npm package, `@archznn/crewloop-skills`, built from the repository root: `skills/` and `cli/`. A version bump merged into `main` is tagged by `release-tag.yml` and published by `publish-npm.yml`.
