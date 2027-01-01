@@ -1,13 +1,15 @@
 ---
 name: spec-071-all-role-agents
 domain: 04-workflow
-status: active
+status: completed
 created: 2027-01-01
-completed: null
+completed: 2027-01-01
 supersedes: []
 ---
 
 # All roles as agents on Claude Code, with an orchestrator
+
+> Later changes: spec-072 stopped installing role skills for Claude Code.
 
 ## Objective
 

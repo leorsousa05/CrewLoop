@@ -10,10 +10,12 @@
 |--------|--------|
 | Skills (5 core + 2 supporting) | Complete |
 | CLI (`cli/`) | Complete |
+| Role agents (ADR 011) | Claude Code done; OpenCode, Codex, uninstall and `doctor` pending |
 | Specs system | Complete |
 
 ## Recent decisions
 
+- 2027-01-01: Specs 070-073 (ADR 011): on Claude Code `crewloop install` renders each role into an agent with a tool allowlist, plus a `crewloop` orchestrator skill, and installs no role skills (`--force` moves old ones to a backup). Other agents keep skills. PR 87 merged; its review findings are fixed in spec 073. Not released.
 - 2027-01-01: Spec 068 removes the dashboard (and the benchmark gate that depended on it), flattens the layout to `cli/` and `skills/`, and makes `crewloop install` remove old hooks. The docs site was then deleted, to be redone later (last copy in commit `bd49500`). Earlier entries that mention dashboard or `packages/cli` paths are history.
 - 2026-10-27: Spec 067 makes `crewloop:ship` the single owner of task-closing memory (Plan and Docs no longer write chat-logs or project-state; Plan only adds one Blockers line for a `[STOPPED]` task) and makes the micro-spec official with a template for low-risk fixes, resolving the "every task" vs "non-trivial" contradiction. Text-only; outside the continuous-optimization gate. Skill and spec validation passed; second isolated review PASS.
 - 2026-10-23: Spec 066 makes the post-publish npm visibility check informational: it polls with `--prefer-online` for up to ~5 minutes and warns instead of failing, because 0.22.2 and 0.23.0 published successfully but went red when the registry took ~100 s to show them. Contract tests pass on Windows and Linux; stub-npm behavioral tests pass on Linux and fail against the old step.
@@ -23,7 +25,6 @@
 - 2026-09-25: Specs 031 and 032 completed after the operator-confirmed dashboard manual acceptance matrix recorded all 112 view combinations and 12 interaction rows; the user-provided checker output was `COMPLETE`. The screen-reader walkthrough is confirmed, but its specific assistive technology was not recorded. No dashboard runtime code changed.
 - 2026-09-03: Spec 054 stabilizes the dashboard rendered-contrast preflight by awaiting browser font readiness and two animation frames before interaction assertions. Commit `a11f7a3` passed the full dashboard suite (`354` server, `92` UI, `5` preflight contract tests) and a fresh isolated Chrome checkpoint (`112/112` combinations, `8/8` interactions, `574` rendered-text candidates, `0` unsupported styles). Spec 053 refreshed the acceptance matrix to this commit; human visual, keyboard, and screen-reader results remain pending.
 - 2026-09-03: Spec 055 adds deterministic per-scenario token, duration, success-rate, and cost comparisons to the existing benchmark result and Markdown report. Aggregate adoption gates remain unchanged and recommendation-only. Focused benchmark/CLI tests passed `37/37`; the complete dashboard suite passed `357` server tests, `92` UI tests, and `5` preflight contract tests; typecheck and both fixed benchmarks passed. Python-based skill validation was unavailable because no interpreter is configured, and no `SKILL.md` file changed.
-- 2026-09-03: Spec 056 reconciles the active dashboard documentation with the current feature-spec retention contract. Specs 021 and 022 remain completed under `specs/features/04-workflow/`; README, published Ship docs, Spec 032, and the acceptance evidence map no longer require archiving normal completed features. Only Specs 031 and 032 remain active because the manual dashboard matrix is still open; no runtime files changed.
 - Older decisions live in [decisions/decision-log.md](decisions/decision-log.md); read it only when a task touches a recorded topic.
 
 ## Blockers
@@ -32,5 +33,6 @@
 
 ## Next task suggested
 
+- ADR 011: OpenCode agents, then `crewloop uninstall` and `doctor` checks.
 - Before releasing: bump the version (the CLI dropped `dashboard` and `--no-hooks`, so this is a breaking change).
 - Decide whether to rename skills from `crewloop:x` to `crewloop-x`: the Agent Skills format does not allow `:` in names.

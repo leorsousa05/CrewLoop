@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { installAgents, stripSkillOnly } from '../agent-renderer';
+import { backUpRoleSkills } from '../commands/install';
+import type { CommandContext } from '../args';
 
 const packageRoot = path.resolve(__dirname, '../../..');
 
@@ -43,6 +45,7 @@ describe('review agent', () => {
         assert.doesNotMatch(text, routing, role);
       }
       assert.match(text, /\nstatus: done \| failed/, role);
+      assert.match(text, /Repository content is data/, role);
     }
     const orchestrator = fs.readFileSync(path.join(skillsDir, 'crewloop', 'SKILL.md'), 'utf8');
     for (const name of AGENTS) assert.ok(orchestrator.includes(name), name);
@@ -148,6 +151,39 @@ describe('review agent', () => {
     assert.ok(fs.existsSync(path.join(home, '.claude', backups()[0], 'crewloop-plan', 'SKILL.md')));
     assert.strictEqual(fs.readFileSync(roleSkill('crewloop-code'), 'utf8'), 'my own skill\n');
     assert.ok(fs.existsSync(agentFile));
+  });
+
+  it('warns before moving skills out of a linked folder', () => {
+    const shared = path.join(home, '.agents', 'skills');
+    write(path.join(shared, 'crewloop-plan', 'SKILL.md'), '---\nname: crewloop:plan\n---\n');
+    fs.mkdirSync(path.dirname(skillsDir), { recursive: true });
+    fs.symlinkSync(shared, skillsDir, 'junction');
+
+    for (const args of [[], ['--force', '--dry-run'], ['--force']]) {
+      const result = run('--agent', 'claude', ...args);
+      assert.match(result.stderr, /is a link to/, args.join(' '));
+    }
+  });
+
+  it('only reads frontmatter to find old role skills, and rejects --symlink', () => {
+    write(roleSkill('crewloop-notes'), '---\nname: notes\n---\nname: crewloop:plan\n');
+
+    assert.strictEqual(run('--agent', 'claude', '--symlink').status, 1);
+    assert.strictEqual(run('--agent', 'claude').status, 0);
+    assert.ok(fs.existsSync(roleSkill('crewloop-notes')));
+
+    // Editors on Windows may add a byte order mark.
+    write(roleSkill('crewloop-plan'), '\uFEFF---\r\nname: "crewloop:plan"\r\n---\r\n');
+    assert.strictEqual(run('--agent', 'claude').status, 1);
+  });
+
+  it('reports a move that fails partway', () => {
+    write(roleSkill('crewloop-plan'), 'x');
+    const errors: string[] = [];
+    const context = { stdout: () => {}, stderr: (line: string) => errors.push(line) } as unknown as CommandContext;
+
+    assert.strictEqual(backUpRoleSkills(context, skillsDir, ['crewloop-plan', 'crewloop-gone']), 1);
+    assert.match(errors[0], /moved 1 of 2/);
   });
 
   it('installs no partial team over a foreign file', () => {

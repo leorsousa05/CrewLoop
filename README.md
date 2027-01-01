@@ -11,11 +11,11 @@
 
 </div>
 
-CrewLoop gives your coding agent a team. Each role is a skill, a `SKILL.md` instruction set the agent loads and follows, so a change is planned, designed when it has UI, built, reviewed and shipped instead of improvised in one pass.
+CrewLoop gives your coding agent a team. Each role starts as a `SKILL.md` instruction set, run as a real agent on Claude Code and as a skill elsewhere, so a change is planned, designed when it has UI, built, reviewed and shipped instead of improvised in one pass.
 
 - **Spec first.** Every change starts as a spec with testable acceptance criteria.
 - **Separate review.** The change is reviewed in a fresh context when the agent supports subagents, and the report says so when it does not.
-- **Automatic handoffs.** Each skill routes to the next. Say `stop`, `pause` or `re-analyze` to interrupt.
+- **Automatic handoffs.** Each role hands off to the next. Say `stop`, `pause` or `re-analyze` to interrupt.
 - **Your agent.** Works with Claude Code, Kimi Code, Codex, AGY, OpenCode, Cursor and Windsurf.
 
 ## Get started
@@ -35,7 +35,7 @@ Add a search box to the product list.
 
 The crew writes the spec, designs the UI, implements and tests it, reviews the diff, then commits on a branch and opens a pull request.
 
-On Claude Code the roles are real agents, run by one `crewloop` skill that asks before it pushes. Start your request with `/crewloop` to be sure it is used. Other agents get the seven skills.
+On Claude Code the roles are real agents, run by one `crewloop` skill that asks before it pushes. Review and code-review cannot edit or run commands there. Start your request with `/crewloop` to be sure it is used. Other agents get the seven skills.
 
 ### Install options
 
@@ -45,6 +45,8 @@ crewloop install --target /path/to/skills                      # any directory
 crewloop install --force                                       # overwrite installed skills
 crewloop install --agent claude --force                        # move old role skills to a backup
 ```
+
+The backup is a `crewloop-backup-<time>` folder beside your skills folder, normally in `~/.claude/`. If your skills folder is a link shared with another tool, the tool loses those skills too.
 
 > [!NOTE]
 > Upgrading from 0.23 or earlier: run `crewloop install --force` (add `--agent <id>` for each other agent you had installed). Those versions added agent hooks for a dashboard that has since been removed. Installing removes the hooks and keeps a backup of each file it changes.
@@ -77,7 +79,7 @@ python3 -m unittest scripts.tests.test_validate_skills scripts.tests.test_automa
 | Path | Contents |
 |------|----------|
 | `cli/` | The `crewloop` command (TypeScript) |
-| `skills/` | The seven skills, plus `_shared/` references and templates |
+| `skills/` | The seven skills, `_orchestrator/` for Claude Code, plus `_shared/` references, templates and agent roles |
 | `specs/` | Feature specs, RFCs, ADRs and project memory |
 | `scripts/` | Skill validator, test runner, README image source |
 | `assets/` | README images |

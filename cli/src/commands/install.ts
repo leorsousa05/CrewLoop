@@ -34,16 +34,17 @@ function reportLegacyHooks(
 
 /** Role skills from an earlier install. The main chat would play the roles itself if they stayed. */
 function findRoleSkills(skillsDir: string): string[] {
+  const roleFrontmatter = /^\uFEFF?---\r?\n(?:(?!---)[^\n]*\n)*?name:\s*["']?crewloop:/;
   if (!fs.existsSync(skillsDir)) return [];
   // Every `crewloop-*` folder, so roles retired since that install are found too.
   return fs.readdirSync(skillsDir).filter((name) => {
     const file = path.join(skillsDir, name, 'SKILL.md');
-    return name.startsWith('crewloop-') && fs.existsSync(file) && /^name:\s*["']?crewloop:/m.test(fs.readFileSync(file, 'utf8'));
+    return name.startsWith('crewloop-') && fs.existsSync(file) && roleFrontmatter.test(fs.readFileSync(file, 'utf8'));
   });
 }
 
 /** Moves the folders beside the real skills directory: same drive, and outside what hosts load. */
-function backUpRoleSkills(context: CommandContext, skillsDir: string, names: string[], dryRun?: boolean): number {
+export function backUpRoleSkills(context: CommandContext, skillsDir: string, names: string[], dryRun?: boolean): number {
   const backup = path.join(path.dirname(fs.realpathSync(skillsDir)), `crewloop-backup-${Date.now()}`);
   let moved = 0;
   try {
@@ -74,12 +75,12 @@ function installClaude(options: CliOptions, context: CommandContext): number {
 
   const skillsDir = resolveAgentDir('claude');
   const old = findRoleSkills(skillsDir);
+  if (old.length > 0 && fs.realpathSync(skillsDir) !== path.resolve(skillsDir)) {
+    stderr(`warning: ${displayPath(skillsDir)} is a link to ${fs.realpathSync(skillsDir)}; other tools reading it lose the old role skills too`);
+  }
   if (old.length > 0 && !options.force) {
     stderr(`error: ${pluralize(old.length, 'old role skill')} in ${displayPath(skillsDir)}; nothing changed`);
     stderr('Run again with --force to move them to a backup and install the agents.');
-    if (fs.realpathSync(skillsDir) !== path.resolve(skillsDir)) {
-      stderr(`note: that folder is a link to ${fs.realpathSync(skillsDir)}; other tools reading it will lose them too`);
-    }
     return 1;
   }
 
