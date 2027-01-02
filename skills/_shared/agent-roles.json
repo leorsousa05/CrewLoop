@@ -2,16 +2,19 @@
   "plan": {
     "description": "CrewLoop plan role: turns a request into a feature spec. Dispatched by the crewloop skill.",
     "tools": ["Read", "Grep", "Glob", "Edit", "Write"],
+    "edit": ["specs/*.md", "*/specs/*.md"],
     "rules": ["Write only under specs/."]
   },
   "design": {
     "description": "CrewLoop design role: adds the UI design to a feature spec. Dispatched by the crewloop skill.",
     "tools": ["Read", "Grep", "Glob", "Edit", "Write"],
+    "edit": ["specs/*.md", "*/specs/*.md"],
     "rules": ["Write only under specs/."]
   },
   "code": {
     "description": "CrewLoop code role: implements a feature spec and its tests. Dispatched by the crewloop skill.",
     "tools": ["Read", "Grep", "Glob", "Edit", "Write", "Bash"],
+    "bash": {"git *": "deny", "git status *": "allow", "git diff *": "allow", "gh *": "deny"},
     "rules": ["Never commit, branch, push, merge, rebase or reset. git status and git diff are the only git commands."]
   },
   "review": {
@@ -22,8 +25,11 @@
   "ship": {
     "description": "CrewLoop ship role: commits an approved change and closes its spec. Dispatched by the crewloop skill.",
     "tools": ["Read", "Grep", "Glob", "Edit", "Write", "Bash"],
+    "bash": {"*": "deny", "git status *": "allow", "git diff *": "allow", "git log *": "allow", "git add *": "allow", "git commit *": "allow", "git switch *": "allow", "git branch *": "allow", "git rev-parse *": "allow", "git remote -v": "allow", "gh pr create *": "allow", "gh pr view *": "allow", "crewloop *": "allow", "git push *": "ask", "git push *--force*": "deny", "git push * -f*": "deny", "git push *+*": "deny", "git push *--mirror*": "deny", "git push *--delete*": "deny", "git push * -d *": "deny", "git push * :*": "deny", "git push -f*": "deny", "*>*": "deny", "git *--output*": "deny"},
+    "edit": ["specs/*.md", "*/specs/*.md", "package.json", "*/package.json", "package-lock.json", "*/package-lock.json", "Cargo.toml", "*/Cargo.toml", "pyproject.toml", "*/pyproject.toml", "CHANGELOG.md", "*/CHANGELOG.md"],
     "rules": [
       "Use the shell only for git, gh and crewloop commands.",
+      "Run one plain command at a time: pass commit messages and pull request bodies as arguments, without heredocs, substitutions, `>` or `--output`.",
       "Never bump a version unless the dispatch says so: a bump merged to the main branch can publish a release.",
       "With `publish: yes` and an existing commit, only push and open the pull request; do not close the spec again.",
       "Without `publish: yes` in the dispatch, commit locally and never push or open a pull request.",
@@ -34,6 +40,7 @@
   "docs": {
     "description": "CrewLoop docs role: writes project documentation. Dispatched by the crewloop skill.",
     "tools": ["Read", "Grep", "Glob", "Edit", "Write"],
+    "edit": ["*.md"],
     "rules": ["Write only Markdown files."]
   },
   "code-review": {

@@ -202,4 +202,97 @@ describe('review agent', () => {
     assert.ok(fs.existsSync(roleSkill('crewloop-plan')));
     assert.ok(!fs.existsSync(path.join(skillsDir, 'crewloop')));
   });
+
+  describe('on OpenCode', () => {
+    const config = () => path.join(home, '.config', 'opencode');
+
+    /** OpenCode 1.x evaluation: rules in key order, `*` crosses `/`, last match wins. */
+    const decide = (role: string, permission: string, target: string, user: object = {}): string => {
+      const text = fs.readFileSync(path.join(config(), 'agents', `crewloop-${role}.md`), 'utf8');
+      const rules = JSON.parse(/^permission: (.*)$/m.exec(text)![1]) as Record<string, string | Record<string, string>>;
+      const matches = (value: string, pattern: string) => {
+        let source = pattern.replace(/\\/g, '/').replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+        if (source.endsWith(' .*')) source = `${source.slice(0, -3)}( .*)?`;
+        return new RegExp(`^${source}$`, 's').test(value);
+      };
+      // OpenCode's defaults, then the user's config, then the agent.
+      const defaults = { '*': 'allow', external_directory: 'ask', read: { '*': 'allow', '*.env': 'deny' } };
+      let action = 'ask';
+      for (const layer of [defaults, user, rules] as Array<Record<string, string | Record<string, string>>>) {
+        for (const [key, value] of Object.entries(layer)) {
+          if (!matches(permission, key)) continue;
+          for (const [pattern, effect] of Object.entries(typeof value === 'string' ? { '*': value } : value)) {
+            if (matches(target, pattern)) action = effect;
+          }
+        }
+      }
+      return action;
+    };
+
+    it('installs agents whose rules enforce each role', () => {
+      const result = run('--agent', 'opencode');
+      assert.strictEqual(result.status, 0, result.stderr);
+      assert.deepStrictEqual(fs.readdirSync(path.join(config(), 'skills')), ['crewloop']);
+      assert.strictEqual(fs.readdirSync(path.join(config(), 'agents')).length, 7);
+      assert.match(fs.readFileSync(path.join(config(), 'agents', 'crewloop-code.md'), 'utf8'), /\nmode: subagent\n/);
+
+      const references = `${config().replace(/\\/g, '/')}/skills/crewloop/_shared/references/*`;
+      for (const role of Object.keys(TOOLS)) {
+        for (const denied of ['task', 'skill', 'question']) {
+          assert.strictEqual(decide(role, denied, 'x'), 'deny', `${role} ${denied}`);
+        }
+        assert.strictEqual(decide(role, 'read', 'src/a.ts'), 'allow', role);
+        assert.strictEqual(decide(role, 'read', 'app/.env'), 'deny', role);
+        assert.strictEqual(decide(role, 'external_directory', references), 'allow', role);
+        assert.strictEqual(decide(role, 'external_directory', '/elsewhere/*'), 'ask', role);
+        for (const own of ['../../.config/opencode/skills/crewloop/SKILL.md', '../.config/opencode/agents/crewloop-review.md', '.opencode/agents/x.md', 'a/.claude/agents/x.md']) {
+          assert.strictEqual(decide(role, 'edit', own), 'deny', `${role} ${own}`);
+        }
+        if (role !== 'code') assert.strictEqual(decide(role, 'webfetch', 'x'), 'deny', role);
+      }
+      for (const role of ['review', 'code-review']) {
+        assert.strictEqual(decide(role, 'edit', 'src/a.ts'), 'deny', role);
+        assert.strictEqual(decide(role, 'bash', 'ls'), 'deny', role);
+      }
+      for (const role of ['plan', 'design']) {
+        assert.strictEqual(decide(role, 'edit', 'specs/features/a.md'), 'allow', role);
+        assert.strictEqual(decide(role, 'edit', 'apps/x/specs/a.md'), 'allow', role);
+        assert.strictEqual(decide(role, 'edit', 'src/a.ts'), 'deny', role);
+        assert.strictEqual(decide(role, 'edit', 'src/specs/app.ts'), 'deny', role);
+        assert.strictEqual(decide(role, 'bash', 'ls'), 'deny', role);
+      }
+      assert.strictEqual(decide('docs', 'edit', 'docs/a.md'), 'allow');
+      assert.strictEqual(decide('docs', 'edit', 'src/a.ts'), 'deny');
+      assert.strictEqual(decide('code', 'edit', 'src/a.ts'), 'allow');
+      assert.strictEqual(decide('code', 'bash', 'npm test'), 'allow');
+      assert.strictEqual(decide('code', 'bash', 'git status --short'), 'allow');
+      for (const command of ['git commit -m x', 'git push', 'git -C x push', 'git reset --hard', 'gh pr create']) {
+        assert.strictEqual(decide('code', 'bash', command), 'deny', command);
+      }
+      // Code keeps the user's own rules.
+      const user = { bash: { 'rm *': 'deny' }, edit: { 'secrets/*': 'deny' } };
+      assert.strictEqual(decide('code', 'bash', 'rm -rf x', user), 'deny');
+      assert.strictEqual(decide('code', 'edit', 'secrets/a', user), 'deny');
+      assert.strictEqual(decide('ship', 'edit', 'package.json'), 'allow');
+      assert.strictEqual(decide('ship', 'edit', 'src/a.ts'), 'deny');
+      for (const command of ['git status --short', 'git add -A', 'git commit -m x', 'git switch -c feat/x', 'gh pr create --fill', 'crewloop validate-specs']) {
+        assert.strictEqual(decide('ship', 'bash', command), 'allow', command);
+      }
+      assert.strictEqual(decide('ship', 'bash', 'git push -u origin feat/x'), 'ask');
+      for (const command of ['git status > src/x', 'git log --output=src/x -1', 'npm publish', 'git -c alias.x=!sh x', 'git -C . push --force', 'git rebase --exec ls', 'gh api -X DELETE x', 'gh pr merge 1',
+        'git push --force', 'git push -f', 'git push origin main --force-with-lease', 'git push origin +main', 'git push --mirror', 'git push origin --delete x', 'git push origin :x']) {
+        assert.strictEqual(decide('ship', 'bash', command), 'deny', command);
+      }
+    });
+
+    it('warns about role skills in folders OpenCode shares, and leaves them', () => {
+      const shared = path.join(home, '.agents', 'skills', 'crewloop-plan', 'SKILL.md');
+      write(shared, '---\nname: crewloop:plan\n---\n');
+
+      const result = run('--agent', 'opencode', '--force');
+      assert.strictEqual(result.status, 0, result.stderr);
+      assert.match(result.stderr, /OpenCode also reads/);
+      assert.ok(fs.existsSync(shared));
+    });
+  });
 });

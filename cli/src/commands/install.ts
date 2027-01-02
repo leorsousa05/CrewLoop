@@ -4,7 +4,7 @@ import type { CliOptions, CommandContext } from '../args';
 import { resolveSkills } from '../resolver';
 import { resolveAgentDir } from '../agents';
 import { installSkills } from '../installer';
-import { installAgents } from '../agent-renderer';
+import { installAgents, type AgentHost } from '../agent-renderer';
 import { removeLegacyHooks, type LegacyHookResult } from '../legacy-hooks';
 import { displayPath, pluralize } from '../output';
 
@@ -65,15 +65,24 @@ export function backUpRoleSkills(context: CommandContext, skillsDir: string, nam
   return 0;
 }
 
-/** Claude Code gets the orchestrator and agents only (ADR 011); a partial team breaks the loop. */
-function installClaude(options: CliOptions, context: CommandContext): number {
+/** OpenCode also loads skills from these folders; they belong to other tools, so they are only reported. */
+function warnSharedRoleSkills(context: CommandContext): void {
+  for (const dir of [resolveAgentDir('claude'), resolveAgentDir('kimi')]) {
+    if (findRoleSkills(dir).length > 0) {
+      context.stderr(`warning: OpenCode also reads ${displayPath(dir)}, whose old role skills compete with the crewloop skill`);
+    }
+  }
+}
+
+/** These hosts get the orchestrator and agents only (ADR 011); a partial team breaks the loop. */
+function installTeam(host: AgentHost, options: CliOptions, context: CommandContext): number {
   const { stdout, stderr } = context;
   if (options.skills?.length || options.symlink) {
-    stderr('error: --skill and --symlink are not supported for claude: agents are generated as a full team');
+    stderr(`error: --skill and --symlink are not supported for ${host}: agents are generated as a full team`);
     return 1;
   }
 
-  const skillsDir = resolveAgentDir('claude');
+  const skillsDir = resolveAgentDir(host);
   const old = findRoleSkills(skillsDir);
   if (old.length > 0 && fs.realpathSync(skillsDir) !== path.resolve(skillsDir)) {
     stderr(`warning: ${displayPath(skillsDir)} is a link to ${fs.realpathSync(skillsDir)}; other tools reading it lose the old role skills too`);
@@ -85,9 +94,9 @@ function installClaude(options: CliOptions, context: CommandContext): number {
   }
 
   // Preflight: install the whole team or nothing.
-  let result = installAgents(context.packageRoot, skillsDir, true);
+  let result = installAgents(context.packageRoot, skillsDir, true, host);
   const blocked = result.skipped.length > 0;
-  if (!blocked && !options.dryRun) result = installAgents(context.packageRoot, skillsDir);
+  if (!blocked && !options.dryRun) result = installAgents(context.packageRoot, skillsDir, false, host);
 
   for (const file of result.skipped) {
     stdout(`skipped agent: ${displayPath(file)} was not created by crewloop`);
@@ -101,6 +110,7 @@ function installClaude(options: CliOptions, context: CommandContext): number {
   if (result.installed.length > 0) {
     stdout(`${prefix} ${pluralize(result.installed.length, 'agent')} and the crewloop skill`);
   }
+  if (host === 'opencode') warnSharedRoleSkills(context);
   return old.length > 0 ? backUpRoleSkills(context, skillsDir, old, options.dryRun) : 0;
 }
 
@@ -111,8 +121,8 @@ export async function runInstall(
 ): Promise<number> {
   const { stdout, stderr } = context;
 
-  if (options.agent === 'claude' && !options.target) {
-    const status = installClaude(options, context);
+  if ((options.agent === 'claude' || options.agent === 'opencode') && !options.target) {
+    const status = installTeam(options.agent, options, context);
     // A refused or failed install leaves everything else alone too.
     if (status !== 0) return status;
     return reportLegacyHooks(removeHooksFn({ dryRun: options.dryRun }), options, context);

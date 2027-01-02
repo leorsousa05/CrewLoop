@@ -23,6 +23,8 @@ Accepted by the owner, with these choices:
 
 Where the tables below still mention Codex agents, they apply once Codex is taken up.
 
+> Step 6 note (2027-01-01): the released OpenCode is 1.x and its V2 beta reads 1.x agent files, so agents use the 1.x `permission` map, not the V2 list described below (spec-074).
+
 ## Problem
 
 Every role is a `SKILL.md` that the same agent reads and promises to follow. Nothing separates the roles: the context that wrote the code can talk itself into passing it, and "Review never writes code" is only a sentence. The owner wants real agents whose limits the host enforces.
