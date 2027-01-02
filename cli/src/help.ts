@@ -18,7 +18,7 @@ const HELP_TOPICS: HelpTopic[] = [
       '  --skill <name>       Install only a specific skill (repeatable)',
       '  --agent <agent>      Target agent convention (kimi, claude, codex, agy, opencode, cursor, windsurf)',
       '  --symlink            Link skill payloads inside a safe installed wrapper',
-      '  --force              Overwrite existing skills; claude: move old role skills to a backup',
+      '  --force              Overwrite existing skills; claude, opencode: move old role skills to a backup',
       '  --dry-run            Print actions without installing',
       '  --verbose            Show per-skill and per-hook details',
     ],
@@ -130,7 +130,7 @@ Options:
   --skill <name>       Install only a specific skill (repeatable)
   --agent <agent>      Target agent convention (kimi, claude, codex, agy, opencode, cursor, windsurf)
   --symlink            Link skill payloads inside a safe installed wrapper
-  --force              Overwrite existing skills; claude: move old role skills to a backup
+  --force              Overwrite existing skills; claude, opencode: move old role skills to a backup
   --dry-run            Print actions without installing
   --verbose            Show per-skill and per-hook details
   -v, --version        Show version

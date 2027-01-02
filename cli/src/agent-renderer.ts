@@ -1,7 +1,7 @@
 /**
- * Renders CrewLoop roles as Claude Code agents from their skills (ADR 011).
+ * Renders CrewLoop roles as Claude Code or OpenCode agents from their skills (ADR 011).
  * A role listed in `skills/_shared/agent-roles.json` gets an agent whose tool
- * allowlist is the enforcement; the prompt is the skill minus its skill-mode text.
+ * allowlist or permission rules are the enforcement; the prompt is the skill minus its skill-mode text.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,6 +13,43 @@ interface AgentRole {
   description: string;
   tools: string[];
   rules: string[];
+  /** OpenCode only: repo-relative globs the role may edit (all when absent) and its shell rules. */
+  edit?: string[];
+  bash?: Record<string, string>;
+}
+
+export type AgentHost = 'claude' | 'opencode';
+
+/** No role may rewrite the installed team or a project's agent config. */
+const PROTECTED = ['*skills/crewloop/*', '*agents/crewloop-*', '*.opencode/*', '*.claude/*'];
+
+/**
+ * OpenCode 1.x: the last matching rule wins, and agent rules come after the user's own.
+ * Code may already edit and run, so it only gets denies and keeps the user's settings.
+ * Every other role denies everything first, then allows what it needs.
+ */
+function opencodePermission({ tools, edit, bash }: AgentRole, filesDir: string): string {
+  const rules = (globs: string[], effect: string) => Object.fromEntries(globs.map((glob) => [glob, effect]));
+  const editRules = { ...(edit ? { '*': 'deny', ...rules(edit, 'allow') } : {}), ...rules(PROTECTED, 'deny') };
+  const references = { [`${filesDir}/*`]: 'allow' };
+  const limits = {
+    edit: tools.includes('Edit') ? editRules : 'deny',
+    bash: tools.includes('Bash') ? bash ?? 'ask' : 'deny',
+  };
+
+  if (tools.includes('Bash') && tools.includes('Edit') && !edit) {
+    return JSON.stringify({ task: 'deny', skill: 'deny', question: 'deny', external_directory: references, ...limits });
+  }
+  return JSON.stringify({
+    '*': 'deny',
+    read: { '*': 'allow', '*.env': 'deny', '*.env.*': 'deny', '*.env.example': 'allow' },
+    glob: 'allow',
+    grep: 'allow',
+    list: 'allow',
+    // Review evidence lives outside the project, so other paths ask.
+    external_directory: { '*': 'ask', ...references },
+    ...limits,
+  });
 }
 
 export interface AgentInstallResult {
@@ -70,7 +107,7 @@ next: design | code | review | ship | plan | done
 `;
 }
 
-function render(role: string, definition: AgentRole, skill: string, skillFile: string, filesDir: string): string {
+function render(host: AgentHost, role: string, definition: AgentRole, skill: string, skillFile: string, filesDir: string): string {
   const body = skill.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
 
   const base = filesDir.replace(/\\/g, '/');
@@ -79,10 +116,13 @@ function render(role: string, definition: AgentRole, skill: string, skillFile: s
     .replace(/\]\(\.\.\/_shared\/([^)]+)\)/g, (_, file) => `](<${base}/_shared/${file}>)`)
     .replace(/\]\(references\/([^)]+)\)/g, (_, file) => `](<${base}/${role}/references/${file}>)`);
 
+  const frontmatter = host === 'claude'
+    ? [`name: crewloop-${role}`, `description: ${JSON.stringify(definition.description)}`, `tools: ${definition.tools.join(', ')}`]
+    // OpenCode names the agent after its file. JSON is valid YAML.
+    : [`description: ${JSON.stringify(definition.description)}`, 'mode: subagent', `permission: ${opencodePermission(definition, base)}`];
+
   return `---
-name: crewloop-${role}
-description: ${JSON.stringify(definition.description)}
-tools: ${definition.tools.join(', ')}
+${frontmatter.join('\n')}
 ---
 ${MARKER}
 
@@ -103,7 +143,7 @@ function isOurs(file: string): boolean {
 }
 
 /** Installs the agents beside `skillsDir`, with their reference files under `<skillsDir>/crewloop/`. */
-export function installAgents(packageRoot: string, skillsDir: string, dryRun = false): AgentInstallResult {
+export function installAgents(packageRoot: string, skillsDir: string, dryRun = false, host: AgentHost = 'claude'): AgentInstallResult {
   const result: AgentInstallResult = { installed: [], skipped: [] };
   const skillsRoot = path.join(packageRoot, 'skills');
   const rolesFile = path.join(skillsRoot, '_shared', 'agent-roles.json');
@@ -132,7 +172,7 @@ export function installAgents(packageRoot: string, skillsDir: string, dryRun = f
     const source = path.join(skillsRoot, `crewloop-${role}`);
     const skillFile = path.join(source, 'SKILL.md');
     const agentFile = path.join(agentsDir, `crewloop-${role}.md`);
-    const content = render(role, definition, fs.readFileSync(skillFile, 'utf8'), skillFile, filesDir);
+    const content = render(host, role, definition, fs.readFileSync(skillFile, 'utf8'), skillFile, filesDir);
 
     if (exists(agentFile) && !isOurs(agentFile)) {
       result.skipped.push(agentFile);

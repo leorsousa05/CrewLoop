@@ -4,14 +4,14 @@ Guide for AI agents working in this repository.
 
 ## What this is
 
-**CrewLoop** is a set of seven role-based AI skills (plan, design, code, review, ship, docs, code-review) plus a small CLI that installs them. On Claude Code the CLI renders them into agents run by an orchestrator skill. The skills are the product. There is no server or runtime application.
+**CrewLoop** is a set of seven role-based AI skills (plan, design, code, review, ship, docs, code-review) plus a small CLI that installs them. On Claude Code and OpenCode the CLI renders them into agents run by an orchestrator skill. The skills are the product. There is no server or runtime application.
 
 ## Layout
 
 | Path | Contents |
 |------|----------|
 | `skills/crewloop-<slug>/` | One skill: `SKILL.md` and its own `references/` |
-| `skills/_orchestrator/` | The `crewloop` skill that dispatches the agents on Claude Code |
+| `skills/_orchestrator/` | The `crewloop` skill that dispatches the agents on Claude Code and OpenCode |
 | `skills/_shared/` | References and templates shared by all skills; installed as `_crewloop/` inside each skill |
 | `cli/` | `crewloop` command: `src/`, `src/tests/`, `bin/` |
 | `specs/` | Feature specs, RFCs, ADRs, project memory. Start with `specs/memory/project-state.md` |
